@@ -15,6 +15,8 @@ Rules the server enforces:
     - A trial must be for the clip that the stored order puts at that index, and only after consent.
     - Conditions live in results/listening/clip_key.json and are joined in only for the CSV export;
       the browser never receives them.
+    - The explorer (/explore) has its own clips (explore.json, public/explore/); none of them is a test clip.
+      Its game rounds go to explore.sqlite, a separate database, never to listening.sqlite.
 """
 from __future__ import annotations
 
@@ -40,6 +42,7 @@ ROOT = HERE.parent
 DIST = HERE / "dist"
 CLIP_DIR = HERE / "public" / "clips"
 MANIFEST = HERE / "clips.json"
+EXPLORE = HERE / "explore.json"           # the explorer's own clips (never test clips), with their conditions
 KEY = ROOT / "results" / "listening" / "clip_key.json"
 DATA = ROOT / "results" / "listening"
 DB = DATA / "listening.sqlite"
@@ -269,8 +272,174 @@ class Store:
         return out.getvalue()
 
 
+# --- the explorer's game (its own database; never mixed with the study) --------------------------------
+GAME_SCHEMA = """
+CREATE TABLE IF NOT EXISTS players (
+    player_id  TEXT PRIMARY KEY,                 -- G001, G002 ...
+    nickname   TEXT,                             -- optional
+    created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS rounds (
+    round_id   TEXT PRIMARY KEY,
+    player_id  TEXT NOT NULL REFERENCES players(player_id),
+    started_at TEXT NOT NULL,
+    ended_at   TEXT,
+    end_reason TEXT CHECK (end_reason IN ('player ended', 'all heard', 'not finished')),
+    dealt      TEXT NOT NULL DEFAULT '[]'        -- JSON list of clip ids, in the order dealt
+);
+CREATE TABLE IF NOT EXISTS guesses (
+    round_id    TEXT NOT NULL REFERENCES rounds(round_id),
+    position    INTEGER NOT NULL,                -- card number in the round, 1-based
+    clip_id     TEXT NOT NULL,
+    made_by     TEXT NOT NULL,                   -- real / baseline / mdp, from explore.json (not from the browser)
+    guess       TEXT NOT NULL CHECK (guess IN ('human', 'ai')),
+    correct     INTEGER NOT NULL CHECK (correct IN (0, 1)),
+    listened_ms INTEGER NOT NULL CHECK (listened_ms >= 0),
+    answered_at TEXT NOT NULL,
+    received_at TEXT NOT NULL,
+    PRIMARY KEY (round_id, position)
+);
+"""
+GAME_COLUMNS = ("real", "baseline", "mdp")
+
+
+class GameStore:
+    """Game rounds from /explore. Each guess is stored once under (round, card number)."""
+
+    def __init__(self, db: Path):
+        self.db = sqlite3.connect(db, check_same_thread=False, isolation_level=None)
+        self.db.row_factory = sqlite3.Row
+        self.db.execute("PRAGMA foreign_keys = ON")
+        self.db.execute("PRAGMA journal_mode = WAL")
+        self.db.execute("PRAGMA synchronous = FULL")
+        self.db.executescript(GAME_SCHEMA)
+        self.made_by = {}
+        if EXPLORE.is_file():
+            self.made_by = {c["id"]: c["column"] for c in json.loads(EXPLORE.read_text(encoding="utf-8"))["clips"]}
+
+    def new_player(self, nickname: str) -> dict:
+        with LOCK:
+            n = self.db.execute("SELECT COUNT(*) FROM players").fetchone()[0] + 1
+            pid = f"G{n:03d}"
+            nick = nickname.strip()[:60] or None
+            self.db.execute("INSERT INTO players VALUES (?, ?, ?)", (pid, nick, now()))
+            return {"player_id": pid, "nickname": nick}
+
+    def new_round(self, player_id: str) -> dict:
+        with LOCK:
+            if not self.db.execute("SELECT 1 FROM players WHERE player_id = ?", (player_id,)).fetchone():
+                raise LookupError("unknown player")
+            # a round left open (someone walked away) is closed now; its guesses stay
+            self.db.execute("UPDATE rounds SET ended_at = ?, end_reason = 'not finished' WHERE ended_at IS NULL", (now(),))
+            rid = str(uuid.uuid4())
+            self.db.execute("INSERT INTO rounds (round_id, player_id, started_at) VALUES (?, ?, ?)", (rid, player_id, now()))
+            return {"round_id": rid, "player_id": player_id}
+
+    def _round(self, rid: str):
+        row = self.db.execute("SELECT * FROM rounds WHERE round_id = ?", (rid,)).fetchone()
+        if row is None:
+            raise LookupError("unknown round")
+        return row
+
+    def deal(self, rid: str, clip_ids: list) -> dict:
+        with LOCK:
+            row = self._round(rid)
+            dealt = json.loads(row["dealt"])
+            for c in clip_ids:
+                if self.made_by.get(c) not in GAME_COLUMNS:
+                    raise ValueError(f"{c} is not a game clip")
+                if c not in dealt:
+                    dealt.append(c)
+            self.db.execute("UPDATE rounds SET dealt = ? WHERE round_id = ?", (json.dumps(dealt), rid))
+            return {"dealt": len(dealt)}
+
+    def guess(self, rid: str, g: dict) -> dict:
+        with LOCK:
+            row = self._round(rid)
+            if row["end_reason"] in ("player ended", "all heard"):
+                raise PermissionError("this round has ended")
+            pos, clip = int(g["position"]), str(g["clip_id"])
+            made_by = self.made_by.get(clip)
+            if made_by not in GAME_COLUMNS or pos < 1 or g["guess"] not in ("human", "ai") or int(g["listened_ms"]) < 0:
+                raise ValueError("guess out of range")
+            correct = int((g["guess"] == "human") == (made_by == "real"))
+            cur = self.db.execute("INSERT INTO guesses VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)"
+                                  " ON CONFLICT (round_id, position) DO NOTHING",
+                                  (rid, pos, clip, made_by, g["guess"], correct, int(g["listened_ms"]),
+                                   str(g.get("answered_at", ""))[:40], now()))
+            if cur.rowcount == 0:                       # a retry: report what is stored, not the resent answer
+                kept = self.db.execute("SELECT guess, correct FROM guesses WHERE round_id = ? AND position = ?",
+                                       (rid, pos)).fetchone()
+                return {"saved": True, "duplicate": True, "guess": kept["guess"], "correct": bool(kept["correct"])}
+            return {"saved": True, "duplicate": False, "guess": g["guess"], "correct": bool(correct), "made_by": made_by}
+
+    def end(self, rid: str, reason: str) -> dict:
+        if reason not in ("player ended", "all heard"):
+            raise ValueError("reason must be 'player ended' or 'all heard'")
+        with LOCK:
+            row = self._round(rid)
+            if row["end_reason"] not in ("player ended", "all heard"):
+                self.db.execute("UPDATE rounds SET ended_at = ?, end_reason = ? WHERE round_id = ?", (now(), reason, rid))
+            return self.report(rid)
+
+    def report(self, rid: str) -> dict:
+        rows = self.db.execute("SELECT made_by, guess, correct, listened_ms FROM guesses WHERE round_id = ?", (rid,)).fetchall()
+        by = {c: {"heard": 0, "right": 0, "called_human": 0} for c in GAME_COLUMNS}
+        for r in rows:
+            b = by[r["made_by"]]
+            b["heard"] += 1
+            b["right"] += r["correct"]
+            b["called_human"] += r["guess"] == "human"
+        n = len(rows)
+        return {"round_id": rid, "guessed": n, "right": sum(r["correct"] for r in rows), "by_kind": by,
+                "mean_listened_s": round(sum(r["listened_ms"] for r in rows) / n / 1000, 1) if n else None}
+
+    def state(self) -> dict:
+        one = lambda q: self.db.execute(q).fetchone()[0]
+        return {"players": one("SELECT COUNT(*) FROM players"), "rounds": one("SELECT COUNT(*) FROM rounds"),
+                "guesses": one("SELECT COUNT(*) FROM guesses"),
+                "right": one("SELECT COALESCE(SUM(correct), 0) FROM guesses")}
+
+    @staticmethod
+    def _csv(header, rows) -> str:
+        out = io.StringIO()
+        w = csv.writer(out, lineterminator="\n")
+        w.writerow(header)
+        w.writerows([["" if v is None else v for v in r] for r in rows])
+        return out.getvalue()
+
+    def guesses_csv(self) -> str:
+        rows = self.db.execute(
+            "SELECT r.player_id, p.nickname, g.round_id, g.position, g.clip_id, g.made_by, g.guess, g.correct,"
+            " g.listened_ms, g.answered_at, g.received_at FROM guesses g JOIN rounds r USING (round_id)"
+            " JOIN players p USING (player_id) ORDER BY r.started_at, g.position").fetchall()
+        return self._csv(["player_id", "nickname", "round_id", "card", "clip_id", "made_by", "guess", "correct",
+                          "listened_ms", "answered_at", "received_at"], rows)
+
+    def rounds_csv(self) -> str:
+        rows = self.db.execute(
+            "SELECT r.player_id, p.nickname, r.round_id, r.started_at, r.ended_at, r.end_reason,"
+            " json_array_length(r.dealt), COUNT(g.position), COALESCE(SUM(g.correct), 0),"
+            " COALESCE(SUM(g.made_by = 'real'), 0), COALESCE(SUM(g.made_by = 'real' AND g.correct), 0),"
+            " COALESCE(SUM(g.made_by = 'baseline'), 0), COALESCE(SUM(g.made_by = 'baseline' AND g.guess = 'human'), 0),"
+            " COALESCE(SUM(g.made_by = 'mdp'), 0), COALESCE(SUM(g.made_by = 'mdp' AND g.guess = 'human'), 0)"
+            " FROM rounds r JOIN players p USING (player_id) LEFT JOIN guesses g USING (round_id)"
+            " GROUP BY r.round_id ORDER BY r.started_at").fetchall()
+        return self._csv(["player_id", "nickname", "round_id", "started_at", "ended_at", "end_reason", "cards_dealt",
+                          "guessed", "right", "human_heard", "human_recognised", "markov_heard", "markov_called_human",
+                          "mdp_heard", "mdp_called_human"], rows)
+
+    def players_csv(self) -> str:
+        rows = self.db.execute(
+            "SELECT p.player_id, p.nickname, p.created_at, COUNT(DISTINCT r.round_id), COUNT(g.position),"
+            " COALESCE(SUM(g.correct), 0) FROM players p LEFT JOIN rounds r USING (player_id)"
+            " LEFT JOIN guesses g USING (round_id) GROUP BY p.player_id ORDER BY p.player_id").fetchall()
+        return self._csv(["player_id", "nickname", "created_at", "rounds", "guesses", "right"], rows)
+
+
 class Handler(SimpleHTTPRequestHandler):
     store: Store
+    game: GameStore
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(DIST), **kwargs)
@@ -301,9 +470,9 @@ class Handler(SimpleHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
 
-    def send_audio(self, name: str):
+    def send_audio(self, folder: str, name: str):
         """MP3 with byte ranges, so the browser can rewind for a replay."""
-        file = DIST / "clips" / name
+        file = DIST / folder / name
         if "/" in name or "\\" in name or not file.is_file():
             return self.send_error(HTTPStatus.NOT_FOUND)
         data = file.read_bytes()
@@ -360,10 +529,24 @@ class Handler(SimpleHTTPRequestHandler):
             return self.send_csv(s.sessions_csv(), f"listening_sessions_{stamp}.csv")
         if path == "/api/export/names.csv":
             return self.send_csv(s.names_csv(), f"listening_names_{stamp}.csv")
+        if path == "/api/explore":
+            if not EXPLORE.is_file():
+                return self.send_json({"error": "no explorer clips: run make_listening_clips.py --explore"},
+                                      HTTPStatus.NOT_FOUND)
+            return self.send_json(json.loads(EXPLORE.read_text(encoding="utf-8")))
+        if path == "/api/game/state":
+            return self.send_json(self.game.state())
+        if path == "/api/export/game_guesses.csv":
+            return self.send_csv(self.game.guesses_csv(), f"game_guesses_{stamp}.csv")
+        if path == "/api/export/game_rounds.csv":
+            return self.send_csv(self.game.rounds_csv(), f"game_rounds_{stamp}.csv")
+        if path == "/api/export/game_players.csv":
+            return self.send_csv(self.game.players_csv(), f"game_players_{stamp}.csv")
         if path.startswith("/api/"):
             return self.send_json({"error": "not found"}, HTTPStatus.NOT_FOUND)
-        if path.startswith("/clips/") and path.endswith(".mp3"):
-            return self.send_audio(path.rsplit("/", 1)[1])
+        for folder in ("clips", "explore"):
+            if path.startswith(f"/{folder}/") and path.endswith(".mp3"):
+                return self.send_audio(folder, path.rsplit("/", 1)[1])
         if not (DIST / path.lstrip("/")).is_file() or path == "/":
             self.path = "/index.html"                    # single-page app
         return super().do_GET()
@@ -377,6 +560,20 @@ class Handler(SimpleHTTPRequestHandler):
                 self.send_json(s.create_session(int(b["group"]), bool(b.get("pilot")), str(b.get("name") or ""),
                                                 self.headers.get("User-Agent", "")), HTTPStatus.CREATED)
             return self.guarded(go)
+        g = self.game
+        if path == "/api/game/player":
+            return self.guarded(lambda: self.send_json(g.new_player(str(self.body().get("nickname") or "")), HTTPStatus.CREATED))
+        if path == "/api/game/round":
+            return self.guarded(lambda: self.send_json(g.new_round(str(self.body()["player_id"])), HTTPStatus.CREATED))
+        bits = path.strip("/").split("/")                 # api/game/round/<id>/<action>
+        if len(bits) == 5 and bits[:3] == ["api", "game", "round"]:
+            rid, action = bits[3], bits[4]
+            if action == "deal":
+                return self.guarded(lambda: self.send_json(g.deal(rid, list(self.body()["clip_ids"]))))
+            if action == "guess":
+                return self.guarded(lambda: self.send_json(g.guess(rid, self.body())))
+            if action == "end":
+                return self.guarded(lambda: self.send_json(g.end(rid, str(self.body().get("reason")))))
         parts = path.strip("/").split("/")                # api/session/<id>/<action>
         if len(parts) == 4 and parts[:2] == ["api", "session"]:
             sid, action = parts[2], parts[3]
@@ -403,6 +600,7 @@ def main() -> None:
     mimetypes.add_type("audio/mpeg", ".mp3")
     mimetypes.add_type("text/javascript", ".js")
     Handler.store = Store(DB, args.data / NAMES_DB.name, args.data / LOG.name)
+    Handler.game = GameStore(args.data / "explore.sqlite")
     missing = Handler.store.missing_audio()
     if missing:
         print("WARNING, audio files missing:", ", ".join(missing))

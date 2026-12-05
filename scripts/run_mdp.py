@@ -47,8 +47,8 @@ ATTEMPTS = 200
 STOP, CHECK, MAX = 0.01, 10_000, 300_000        # practice stop rule, as in practise_agents.py
 NO_LEASH_PIECES = 30_000                       # the main version's largest practice budget
 EXPORT = {"MDP main (practised)": 5, "MDP 4x": 3, "no leash": 3, "baseline": 3}
-LISTEN = ("baseline", "MDP main (practised)")   # their first 10 pieces are the listening-test clips
-LISTEN_PIECES = 10
+LISTEN = ("baseline", "MDP main (practised)", "MDP 4x", "no leash")   # pieces 1-10 of the first two: test clips; 11-20 and the others: explorer
+LISTEN_PIECES = 20
 
 
 def rests_between_notes(m: Melody) -> int:

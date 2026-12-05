@@ -65,6 +65,32 @@ Then open **http://127.0.0.1:8765** in Chrome or Edge.
 
 **Backup.** Copy the `results/listening/` folder to a USB stick after each testing day. Never put `names.sqlite` in a public repository.
 
+## Music explorer (`/explore`)
+
+Open it from the dashboard, or go to **http://127.0.0.1:8765/explore**.
+
+**Its clips.** It uses 42 clips of its own, and none of them is in the test, so it can be shown to anyone without spoiling the study:
+- **Human-made:** 10 other phrase-end excerpts of test and validation songs.
+- **Markov chain and MDP:** pieces 11–20 of each.
+- **MDP 4×** and **MDP without leash:** 6 pieces each.
+
+**The two modes:**
+- **Library mode:** one column per way of making a melody. Click a card to play it, and flip it for details: method, source, ends on C, ends long, beat accent.
+- **Game mode:** a visitor enters an optional nickname once, then plays rounds:
+  - Six cards are dealt at a time (2 human, 2 Markov, 2 MDP). **Deal more** brings new ones, up to all 30.
+  - Play a card, guess Human or AI, and it flips to show the answer.
+  - **End round** at any time shows a quick report.
+  - *New player* starts over with a new nickname.
+- **Researcher tab:** totals, plus downloads of every guess, every round and every player as CSV.
+
+**Where the game data goes:** `results/listening/explore.sqlite`, a separate database that is never mixed with the study.
+- Each guess is saved at once under (round, card number), so a retry is stored once and never changes the answer.
+- Who really made a clip comes from `explore.json` on the server, not from the browser.
+- If the server is unreachable, guesses wait in the browser and are sent later.
+- A round someone walks away from is marked `not finished` when the next round starts.
+
+**Making the clips:** `python -I scripts/make_listening_clips.py --explore` writes `public/explore/*.mp3` and `explore.json`. Then run `npm run build`. This needs the 20 pieces per version that `scripts/run_mdp.py` saves.
+
 ## A trial run that doesn't touch the real data
 
 ```bash

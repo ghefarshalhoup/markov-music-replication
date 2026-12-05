@@ -111,6 +111,13 @@ export default function ResearcherDashboard({ exp }) {
           <button type="button" className="button" onClick={() => backup('json')}>Full backup (JSON)</button>
         </div>
       </section>
+      <section className="panel">
+        <h2>Music explorer</h2>
+        <p className="muted small">A library of other clips, plus a "human or AI?" game. None of its clips is in the test, so it can be shown to anyone without spoiling the study.</p>
+        <div className="downloads">
+          <a className="button" href="/explore" target="_blank" rel="noopener">Open the explorer (new tab)</a>
+        </div>
+      </section>
       <p className="muted small">Open this dashboard at any time with Ctrl + Shift + L.</p>
     </AnimatedScreen>
   );

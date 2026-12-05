@@ -1,0 +1,132 @@
+/* The music explorer. Same tokens as the test; one accent colour per way of making a melody,
+   used only for stripes, dots and the piano roll (text stays dark green). */
+
+:root {
+  --col-real: #6E9E8C;
+  --col-baseline: #8A8F8E;
+  --col-mdp: #2A8F7B;
+  --col-mdp4x: #C2892B;
+  --col-noleash: #8C6A9E;
+}
+
+.explore { width: 100%; max-width: 1280px; margin: 0 auto; }
+.explore__top { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 4vh; }
+.brand--inline { margin: 0; max-width: none; width: auto; align-self: center; }
+.explore__intro { max-width: 760px; margin-bottom: 28px; }
+.explore__intro h1 { margin-top: 0; }
+
+.scorebar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px; font-variant-numeric: tabular-nums; }
+.scorebar strong { font-size: 22px; }
+.scorebar__actions { display: flex; flex-wrap: wrap; gap: 10px; margin-left: auto; }
+
+/* --- board ---------------------------------------------------------------------------------------- */
+.board--library { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 18px; align-items: start; }
+.board--game { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+.col__head { position: sticky; top: 0; z-index: 2; background: var(--bg); padding: 8px 0 10px; border-bottom: 3px solid var(--col); margin-bottom: 14px; }
+.col__head h2 { font-size: 16px; margin: 0; display: flex; align-items: center; gap: 8px; line-height: 1.25; }
+.col__note { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+.col__cards { display: grid; gap: 14px; }
+.dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--col); display: inline-block; }
+
+/* --- card ----------------------------------------------------------------------------------------- */
+.tcard { perspective: 1200px; height: 290px; }
+.tcard__inner { position: relative; height: 100%; transition: transform 600ms var(--ease); transform-style: preserve-3d; }
+.tcard.is-flipped .tcard__inner { transform: rotateY(180deg); }
+.tcard__face {
+  position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden;
+  border-top: 5px solid var(--col); display: flex; flex-direction: column;
+}
+.board--game .tcard__front { border-top-color: var(--ink); }
+.tcard.is-active .tcard__front { box-shadow: 0 0 0 2px var(--col), var(--shadow); }
+.board--game .tcard.is-active .tcard__front { box-shadow: 0 0 0 2px var(--ink), var(--shadow); }
+.tcard__back { transform: rotateY(180deg); padding: 12px 14px 8px; gap: 5px; overflow-y: auto; }
+
+.tcard__play {
+  flex: 1; min-height: 0; display: grid; grid-template-rows: auto 1fr; gap: 6px; text-align: left; width: 100%;
+  border: 0; background: transparent; padding: 14px 16px 6px; cursor: pointer; position: relative;
+}
+.tcard__play:hover { background: var(--surface-soft); }
+.tcard__play:focus-visible { outline: 2px solid var(--ink); outline-offset: -4px; border-radius: var(--radius); }
+.tcard__name { font-weight: 600; font-size: 15px; padding-right: 44px; }
+.tcard__icon {
+  position: absolute; top: 10px; right: 12px; width: 36px; height: 36px; border-radius: 50%;
+  background: var(--ink); color: var(--bg); display: grid; place-items: center; transition: transform 160ms var(--ease);
+}
+.tcard__play:hover .tcard__icon { transform: scale(1.07); }
+.tcard__icon svg { width: 18px; height: 18px; fill: currentColor; }
+.tcard__mystery { display: grid; place-items: center; font-size: 54px; font-weight: 700; color: var(--surface); letter-spacing: -0.04em; }
+.tcard.is-active .tcard__mystery { color: var(--sage); }
+.tcard__error { margin: 0 16px; font-size: 13px; color: var(--danger); }
+
+.roll { width: 100%; height: 100%; min-height: 70px; display: block; background: var(--surface-soft); border-radius: 8px; }
+.roll__bar { stroke: var(--line); stroke-width: 1; }
+.roll__head { stroke: var(--ink); stroke-width: 1.5; }
+
+.tcard__guess { display: flex; align-items: center; gap: 8px; padding: 8px 14px 14px; }
+.tcard__tip { font-size: 13px; color: var(--muted); }
+.chip {
+  min-height: 40px; padding: 0 18px; border-radius: 999px; border: 1.5px solid var(--ink); background: var(--card);
+  font-weight: 600; font-size: 15px; cursor: pointer; transition: background-color 150ms var(--ease), opacity 150ms;
+}
+.chip:hover:not(:disabled) { background: var(--ink); color: var(--bg); }
+.chip:disabled { opacity: 0.3; cursor: not-allowed; }
+.tcard__flip {
+  align-self: flex-start; margin: 2px 12px 10px; border: 0; background: none; padding: 6px 4px;
+  font-weight: 600; font-size: 14px; color: var(--muted); cursor: pointer; text-decoration: underline; text-underline-offset: 3px;
+}
+.tcard__back .tcard__flip { margin: auto 0 0 -4px; }
+.tcard__flip:hover { color: var(--ink); }
+.tcard__progress { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: var(--col); transform-origin: left; transition: transform 250ms linear; }
+.board--game .tcard__progress { background: var(--ink); }
+
+.tcard__method { margin: 0; font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 8px; }
+.tcard__how { margin: 0; font-size: 12.5px; line-height: 1.45; color: var(--ink); }
+.tcard__source { margin: 0; font-size: 12px; color: var(--muted); }
+.badges { display: flex; flex-wrap: wrap; gap: 6px; }
+.badge { font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 999px; background: var(--surface-soft); white-space: nowrap; }
+.badge--yes { background: var(--surface); }
+.badge--no { color: var(--muted); }
+.verdict { margin: 0 0 2px; font-weight: 700; font-size: 15px; padding: 6px 10px; border-radius: 10px; }
+.verdict--right { background: var(--surface); }
+.verdict--wrong { background: #F6E9E6; color: var(--danger); }
+
+.summary { margin-top: 32px; background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding: 24px 28px; max-width: 620px; }
+.summary h2 { font-size: 24px; }
+.summary ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+
+@media (max-width: 1100px) {
+  .board--library { grid-template-columns: 1fr; gap: 28px; }
+  .col__cards { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+  .board--game { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .board--game { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .col__cards { grid-template-columns: 1fr 1fr; gap: 12px; }
+  .tcard { height: 320px; }
+  .tcard__play { padding: 12px 12px 4px; }
+  .tcard__guess { padding: 6px 10px 12px; gap: 6px; }
+  .chip { padding: 0 12px; }
+  .tcard__tip { display: none; }
+  .scorebar__actions { margin-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tcard__inner { transition: none; }
+}
+
+/* --- modes, round report, researcher ------------------------------------------------------------- */
+.segmented--three { grid-template-columns: repeat(3, auto); }
+.scorebar__who { font-weight: 600; padding: 4px 12px; border-radius: 999px; background: var(--surface); }
+.gamestart .form { max-width: 460px; }
+.report { max-width: 640px; background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding: 28px 30px; margin-bottom: 28px; }
+.report h1 { margin: 8px 0 18px; }
+.report__pct { color: var(--muted); font-weight: 600; font-size: 0.6em; margin-left: 8px; }
+.report__rows { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 12px; }
+.report__rows li { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: baseline; }
+.report__bar { grid-column: 1 / -1; height: 6px; border-radius: 99px; background: var(--surface); overflow: hidden; }
+.report__bar span { display: block; height: 100%; background: var(--ink); transform-origin: left; transition: transform 600ms var(--ease); }
+.researcher .stats { margin: 18px 0 24px; }
+@media (max-width: 640px) {
+  .segmented--three .segmented__option { padding: 10px 14px; }
+  .report { padding: 22px 18px; }
+}
