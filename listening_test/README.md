@@ -22,7 +22,15 @@ npm run build      # makes dist/
 python listening_test/serve.py
 ```
 
-Then open **http://127.0.0.1:8765** in Chrome or Edge.
+Then open **http://127.0.0.1:8765** in Chrome or Edge. The home page has two choices:
+- **Start a study session** goes to `/study`.
+- **Explore the music** goes to `/explore`.
+
+**The researcher area** opens with **Ctrl + Shift + L** from any page, or with the small *Researcher* link on the home page. It has two tabs:
+- **Study:** sessions and the study's CSVs.
+- **Game:** the explorer's game results and their CSVs.
+
+**Study lock.** While a participant session is open, the home page and the explorer lead back to the study, so a participant can't wander off. The lock lifts when you press *Start next participant*.
 
 **Always use the same browser and exactly this address.** The browser keeps its backup copy per address, and `localhost:8765` counts as a different address.
 
@@ -67,7 +75,7 @@ Then open **http://127.0.0.1:8765** in Chrome or Edge.
 
 ## Music explorer (`/explore`)
 
-Open it from the dashboard, or go to **http://127.0.0.1:8765/explore**.
+Open it from the home page, or go to **http://127.0.0.1:8765/explore**.
 
 **Its clips.** It uses 42 clips of its own, and none of them is in the test, so it can be shown to anyone without spoiling the study:
 - **Human-made:** 10 other phrase-end excerpts of test and validation songs.
@@ -81,7 +89,7 @@ Open it from the dashboard, or go to **http://127.0.0.1:8765/explore**.
   - Play a card, guess Human or AI, and it flips to show the answer.
   - **End round** at any time shows a quick report.
   - *New player* starts over with a new nickname.
-- **Researcher tab:** totals, plus downloads of every guess, every round and every player as CSV.
+- **Game results:** in the researcher area's *Game* tab: totals, plus every guess, every round and every player as CSV.
 
 **Where the game data goes:** `results/listening/explore.sqlite`, a separate database that is never mixed with the study.
 - Each guess is saved at once under (round, card number), so a retry is stored once and never changes the answer.

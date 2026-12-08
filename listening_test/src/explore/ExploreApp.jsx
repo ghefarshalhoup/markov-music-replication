@@ -2,14 +2,14 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import TrackCard from './TrackCard.jsx';
 import GameStart from './GameStart.jsx';
 import RoundReport from './RoundReport.jsx';
-import ResearcherPanel from './ResearcherPanel.jsx';
+import { ROUTES, RESEARCHER, researcherShortcut } from '../shell/routes.js';
 import { useSharedPlayer } from './useSharedPlayer.js';
 import * as api from './gameApi.js';
 import '../styles/explore.css';
 
 // The music explorer: its own clips, never the listening test's.
 // Library: one column per way of making a melody. Game: open-ended rounds of "human or AI?", saved to
-// explore.sqlite. Researcher: the game results and downloads.
+// explore.sqlite. The results are in the researcher area (Ctrl + Shift + L), not here.
 
 const KINDS = ['real', 'baseline', 'mdp'];           // only the three main conditions play in the game
 const DEAL = 2;                                       // cards of each kind per deal (6 cards)
@@ -157,12 +157,11 @@ export default function ExploreApp() {
     if (busy) return;
     player$.stop();
     if (stage === 'play' && round && Object.keys(guesses).length) await endRound('player ended', true);
-    resetRound();
-    setRound(null);
-    setDealt([]);
-    setStage('start');
-    setMode('researcher');
+    window.location.href = RESEARCHER;
   };
+  const researcher = useRef(goResearcher);
+  researcher.current = goResearcher;
+  useEffect(() => researcherShortcut(() => researcher.current()), []);
 
   /** Start a round: a player first (nickname optional, once per visitor), then a round on the server. */
   const startRound = async (nickname) => {
@@ -262,11 +261,10 @@ export default function ExploreApp() {
   return (
     <div className="explore">
       <header className="explore__top">
-        <div className="brand brand--inline" aria-hidden="true"><span className="brand__dot" />Music explorer</div>
-        <div className="segmented segmented--three" role="tablist" aria-label="Mode">
+        <a className="brand brand--inline brand--link" href={ROUTES.home}><span className="brand__dot" />Music explorer</a>
+        <div className="segmented" role="tablist" aria-label="Mode">
           {tab('library', 'Library', goLibrary)}
           {tab('game', 'Game', goGame)}
-          {tab('researcher', 'Researcher', goResearcher)}
         </div>
       </header>
 
@@ -303,8 +301,6 @@ export default function ExploreApp() {
       {mode === 'game' && stage === 'report' && report && (
         <RoundReport report={report} player={player} onAgain={() => startRound()} onNewPlayer={newPlayer} onLibrary={goLibrary} />
       )}
-
-      {mode === 'researcher' && <ResearcherPanel />}
 
       {(mode === 'library' || (mode === 'game' && stage === 'play')) && (
         <div ref={board} className={`board board--${mode}`}>

@@ -3,6 +3,8 @@ import AnimatedScreen from '../components/AnimatedScreen.jsx';
 import { api, exportUrls } from '../services/api.js';
 import { storage } from '../services/storage.js';
 import { backupCsv, download, stamp } from '../services/csvExport.js';
+import ResearcherPanel from '../explore/ResearcherPanel.jsx';
+import { ROUTES } from '../shell/routes.js';
 
 function Stat({ value, label }) {
   return (
@@ -19,6 +21,7 @@ export default function ResearcherDashboard({ exp }) {
   const [offline, setOffline] = useState(false);
   const [browser, setBrowser] = useState({ sessions: 0, trials: 0 });
   const [confirming, setConfirming] = useState(false);
+  const [tab, setTab] = useState('study');
 
   const refresh = useCallback(async () => {
     try { setState(await api.state()); setOffline(false); } catch { setOffline(true); }
@@ -41,9 +44,21 @@ export default function ResearcherDashboard({ exp }) {
     <AnimatedScreen wide label="Researcher dashboard">
       <header className="eyebrow-row">
         <span className="eyebrow">Researcher</span>
-        <button type="button" className="link" onClick={exp.closeDashboard}>Close</button>
+        <span className="researcher-nav">
+          {!session && <a className="link" href={ROUTES.home}>Home</a>}
+          {!session && <a className="link" href={ROUTES.explore}>Explorer</a>}
+          <button type="button" className="link" onClick={exp.closeDashboard}>Close</button>
+        </span>
       </header>
-      <h1>Dashboard</h1>
+      <h1>Researcher</h1>
+      <div className="segmented" role="tablist" aria-label="Results">
+        {[['study', 'Study'], ['game', 'Game']].map(([k, label]) => (
+          <button key={k} type="button" role="tab" aria-selected={tab === k}
+                  className={tab === k ? 'segmented__option is-selected' : 'segmented__option'} onClick={() => setTab(k)}>{label}</button>
+        ))}
+      </div>
+
+      {tab === 'game' ? <ResearcherPanel embedded /> : (<>
 
       {offline && <p className="notice notice--error">The local server is not reachable. Answers are kept in this browser and will be sent once it runs again.</p>}
       {syncError && <p className="notice notice--error">{syncError}</p>}
@@ -118,7 +133,8 @@ export default function ResearcherDashboard({ exp }) {
           <a className="button" href="/explore" target="_blank" rel="noopener">Open the explorer (new tab)</a>
         </div>
       </section>
-      <p className="muted small">Open this dashboard at any time with Ctrl + Shift + L.</p>
+      </>)}
+      <p className="muted small">Open this area at any time with Ctrl + Shift + L, from the study, the explorer or the home page.</p>
     </AnimatedScreen>
   );
 }
