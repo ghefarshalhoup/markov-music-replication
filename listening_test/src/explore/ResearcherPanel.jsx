@@ -4,7 +4,7 @@ import * as api from './gameApi.js';
 const pct = (a, b) => (b ? `${Math.round((100 * a) / b)}%` : '–');
 
 /** The game's results: counts, anything still waiting in this browser, and the CSV downloads. */
-export default function ResearcherPanel() {
+export default function ResearcherPanel({ embedded = false }) {
   const [state, setState] = useState(null);
   const [offline, setOffline] = useState(false);
   const [waiting, setWaiting] = useState(api.pending());
@@ -22,9 +22,9 @@ export default function ResearcherPanel() {
   );
 
   return (
-    <section className="explore__intro researcher animate__animated animate__fadeIn">
-      <h1>Game results</h1>
-      <p className="lead">Saved in <code>results/listening/explore.sqlite</code>, apart from the listening study.</p>
+    <section className={embedded ? 'researcher researcher--embedded' : 'researcher explore__intro'}>
+      {!embedded && <h1>Game results</h1>}
+      <p className={embedded ? 'muted small' : 'lead'}>Saved in <code>results/listening/explore.sqlite</code>, apart from the listening study.</p>
       {offline && <p className="notice notice--error">The local server is not reachable.</p>}
       {waiting > 0 && (
         <p className="notice">

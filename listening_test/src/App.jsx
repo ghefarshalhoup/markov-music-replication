@@ -7,6 +7,7 @@ import SoundCheck from './screens/SoundCheck.jsx';
 import ListeningTest from './screens/ListeningTest.jsx';
 import Completion from './screens/Completion.jsx';
 import ResearcherDashboard from './screens/ResearcherDashboard.jsx';
+import { ROUTES } from './shell/routes.js';
 
 export default function App() {
   const exp = useExperiment();
@@ -23,6 +24,13 @@ export default function App() {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [openDashboard]);
+
+  // /study?researcher (from home or the explorer) opens the researcher area once the study has loaded
+  useEffect(() => {
+    if (screen === 'loading' || !new URLSearchParams(window.location.search).has('researcher')) return;
+    window.history.replaceState(null, '', ROUTES.study);
+    openDashboard();
+  }, [screen, openDashboard]);
 
   // Warn before leaving in the middle of a session (answers are safe, but the current clip restarts).
   useEffect(() => {
@@ -64,7 +72,11 @@ export default function App() {
 
   return (
     <div className="app">
-      <div className="brand" aria-hidden="true"><span className="brand__dot" />Listening Study</div>
+      {session ? (   // during a session there is no way out of the study (the study lock)
+        <div className="brand" aria-hidden="true"><span className="brand__dot" />Listening Study</div>
+      ) : (
+        <a className="brand brand--link" href={ROUTES.home}><span className="brand__dot" />Listening Study</a>
+      )}
       {content}
     </div>
   );
