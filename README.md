@@ -69,7 +69,8 @@ scripts/
   practise_agents.py        soft Q-learning practice, checked against the exact answers
   practise_without_leash.py the data only as starting point (no leash)
   run_mdp.py                every MDP condition, measured as the baseline was -> results/mdp/summary.md
-tests/                 worked examples from the paper, the baseline and the MDP (57 tests)
+  count_rule_rarity.py      how often the baseline meets musical rules by luck -> results/rule_rarity/
+tests/                 worked examples from the paper, the baseline, the MDP and the rarity rules (58 tests)
 reports/               plans (fixed before measuring) and reports
 results/               summary tables, raw numbers, example pieces (MIDI / MusicXML)
 ```
@@ -91,6 +92,7 @@ python -I scripts/fit_rule_strengths.py               # about 7 minutes
 python -I scripts/practise_agents.py
 python -I scripts/practise_without_leash.py           # about 4.5 minutes
 python -I scripts/run_mdp.py
+python -I scripts/count_rule_rarity.py                # about 2 minutes on 4 cores
 ```
 
 The MDP scripts run in this order, because each reads the files written by the ones before it.

@@ -1,0 +1,150 @@
+{
+ "pieces": 10000000,
+ "check_pieces": 40000,
+ "real_excerpts": 662,
+ "seed": 20261223,
+ "rules": {
+  "end on C": {
+   "meaning": "the last note is a C",
+   "hits": 2144045,
+   "rate": 0.2144045,
+   "ci95": [
+    0.21415023586032428,
+    0.21465898356832597
+   ],
+   "slow": 0.216325,
+   "z_slow": 0.9358965912905365,
+   "real": 0.8375,
+   "exact": 0.2145432102686491,
+   "z_exact": -1.0685382581541578
+  },
+  "end on a long note": {
+   "meaning": "the last thing heard is a note of at least half a bar",
+   "hits": 638604,
+   "rate": 0.0638604,
+   "ci95": [
+    0.06370902227968085,
+    0.0640121128149679
+   ],
+   "slow": 0.064325,
+   "z_slow": 0.3800345448437165,
+   "real": 0.7875,
+   "exact": 0.06392936827601416,
+   "z_exact": -0.8915482538168416
+  },
+  "one highest note": {
+   "meaning": "the highest note is played only once",
+   "hits": 5160872,
+   "rate": 0.5160872,
+   "ci95": [
+    0.5157774511148794,
+    0.5163969365250078
+   ],
+   "slow": 0.516625,
+   "z_slow": 0.21523143177561563,
+   "real": 0.3987915407854985
+  },
+  "room to breathe": {
+   "meaning": "at least one rest in bars 1-4 and one in bars 5-8",
+   "hits": 1691481,
+   "rate": 0.1691481,
+   "ci95": [
+    0.16891587242044365,
+    0.16938058177959048
+   ],
+   "slow": 0.168425,
+   "z_slow": -0.38577402882310885,
+   "real": 0.22205438066465258
+  },
+  "white keys only": {
+   "meaning": "every note belongs to C major",
+   "hits": 8894775,
+   "rate": 0.8894775,
+   "ci95": [
+    0.8892830163067197,
+    0.8896716844500424
+   ],
+   "slow": 0.88965,
+   "z_slow": 0.11003383804864965,
+   "real": 0.9380664652567976,
+   "exact": 0.8894131757229058,
+   "z_exact": 0.6485917816831936
+  },
+  "within an octave": {
+   "meaning": "highest and lowest note are at most 12 semitones apart",
+   "hits": 250609,
+   "rate": 0.0250609,
+   "ci95": [
+    0.024964200287843744,
+    0.025157964617225383
+   ],
+   "slow": 0.02365,
+   "z_slow": -1.8052574805501824,
+   "real": 0.4818731117824773,
+   "exact": 0.024983959259559485,
+   "z_exact": 1.558905716398222
+  },
+  "opening rhythm returns": {
+   "meaning": "the rhythm of bar 1 (3+ notes) comes back exactly in a later bar",
+   "hits": 343074,
+   "rate": 0.0343074,
+   "ci95": [
+    0.03419476311043478,
+    0.03442039469036621
+   ],
+   "slow": 0.034475,
+   "z_slow": 0.18415802773004825,
+   "real": 0.18882175226586104
+  },
+  "one arch": {
+   "meaning": "the average pitch of the bars rises to one peak, then falls; the peak is not the first or last bar",
+   "hits": 435526,
+   "rate": 0.0435526,
+   "ci95": [
+    0.04342627433849393,
+    0.043679276359037705
+   ],
+   "slow": 0.044875,
+   "z_slow": 1.2958515348998845,
+   "real": 0.054380664652567974
+  },
+  "opening bar returns": {
+   "meaning": "bar 1 (3+ notes) comes back exactly, notes and rhythm, in a later bar",
+   "hits": 96,
+   "rate": 9.6e-06,
+   "ci95": [
+    7.86210409848192e-06,
+    1.1722048378070061e-05
+   ],
+   "slow": 5e-05,
+   "z_slow": 2.6078213040186293,
+   "real": 0.06797583081570997,
+   "calculated": 8.775749975819178e-06
+  },
+  "opening two bars return": {
+   "meaning": "bars 1-2 (3+ notes each) come back exactly at bar 3 or later",
+   "hits": 0,
+   "rate": 0.0,
+   "ci95": [
+    0.0,
+    3.8415985242115104e-07
+   ],
+   "slow": 0.0,
+   "z_slow": 0.0,
+   "real": 0.010574018126888218,
+   "calculated": 3.0182765716727786e-11
+  },
+  "singable ending": {
+   "meaning": "within an octave, white keys only, and ending on a long C",
+   "hits": 4219,
+   "rate": 0.0004219,
+   "ci95": [
+    0.00040936220874434616,
+    0.0004348216269539915
+   ],
+   "slow": 0.0003,
+   "z_slow": -1.1871909364386166,
+   "real": null
+  }
+ }
+}
