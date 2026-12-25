@@ -2,6 +2,8 @@
 
 Plan: `reports/rarity_dial_plan.md`. Medians of 20 training runs.
 
+"Best tipping point" is not reliable: it picks the best moment from an average of only 20 runs, so lucky runs pull it down (values below 1 are impossible in the long run). Do not quote it.
+
 | Slope of log(cost) on log(tries by sorting) | Slope | 95% interval | Rules |
 |---|---|---|---|
 | main: 37 pitches, best behaviour 90% | 0.50 | 0.39 to 0.63 | 37 |

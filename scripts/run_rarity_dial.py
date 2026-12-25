@@ -180,6 +180,7 @@ def main() -> None:
         return "over 3,000,000" if math.isinf(x) else f"{float(f'{x:.2g}'):,.0f}" if x >= 10 else f"{x:.1f}"
     lines = ["# Rarity dial: practice needed as a rule gets rarer", "",
              "Plan: `reports/rarity_dial_plan.md`. Medians of 20 training runs.", "",
+             '"Best tipping point" is not reliable: it picks the best moment from an average of only 20 runs, so lucky runs pull it down (values below 1 are impossible in the long run). Do not quote it.', "",
              "| Slope of log(cost) on log(tries by sorting) | Slope | 95% interval | Rules |", "|---|---|---|---|"]
     lines += [f"| {k} | {s['slope']:.2f} | {s['interval'][0]:.2f} to {s['interval'][1]:.2f} | {s['rules']} |" for k, s in slopes.items()]
     for title, dial, ceiling in (("End on this pitch", "pitch", 0.9), ("End on this pitch class", "pitch class", 0.9)):
