@@ -2,3 +2,4 @@ numpy>=2.0
 mido>=1.3
 pytest>=8.0
 numba>=0.61                 # the rarity dial (markov_music/fast_practice.py)
+matplotlib>=3.9             # only scripts/plot_rarity_dial.py
