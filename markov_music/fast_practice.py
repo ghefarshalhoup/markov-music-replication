@@ -44,16 +44,14 @@ class PitchTables:
 
 
 @njit(cache=True)
-def _practise(size, probs, following, hits, strength, power, q, w, v, visits, notes, uniforms):
-    """One piece per entry of notes. q, w = p exp(q), v and visits are updated in place."""
+def _practise(size, probs, following, hits, strength, steps, q, w, totals, v, visits, notes, uniforms):
+    """One piece per entry of notes. q, w = p exp(q), totals = sum of w, v = log(totals) and visits are updated
+    in place. steps[n] is the step size at the n-th visit."""
     k = 0
     for n in notes:
         s = 0
         for left in range(n, 0, -1):
-            total = 0.0
-            for a in range(size[s]):
-                total += w[left, s, a]
-            goal, reached, a = uniforms[k] * total, 0.0, 0
+            goal, reached, a = uniforms[k] * totals[left, s], 0.0, 0
             k += 1
             while a < size[s] - 1:
                 reached += w[left, s, a]
@@ -63,11 +61,12 @@ def _practise(size, probs, following, hits, strength, power, q, w, v, visits, no
             s2 = following[s, a]
             target = (strength if hits[s, a] else 0.0) if left == 1 else v[left - 1, s2]
             visits[left, s, a] += 1
-            q[left, s, a] += (target - q[left, s, a]) / visits[left, s, a] ** power
+            q[left, s, a] += (target - q[left, s, a]) * steps[visits[left, s, a]]
             w[left, s, a] = probs[s, a] * math.exp(q[left, s, a])
             total = 0.0
             for b in range(size[s]):
                 total += w[left, s, b]
+            totals[left, s] = total
             v[left, s] = math.log(total)
             s = s2
 
@@ -136,13 +135,18 @@ class FastPitchLearner:
         self.w = rule.start.copy()
         self.q = np.zeros_like(self.w)
         self.visits = np.zeros(self.w.shape, dtype=np.int64)
+        self.totals = self.w.sum(2)
         self.v = np.zeros(self.w.shape[:2])
+        self.steps = np.zeros(1)
 
     def practise(self, notes: np.ndarray, uniforms: np.ndarray) -> None:
         t = self.rule.tables
+        most = int(self.visits.max()) + len(notes) + 1            # a state is met at most once per piece
+        if most > len(self.steps):
+            self.steps = np.maximum(np.arange(2 * most), 1) ** -self.power
         assert len(uniforms) == notes.sum()
-        _practise(t.size, t.probs, t.following, self.rule.hits, self.rule.strength, self.power,
-                  self.q, self.w, self.v, self.visits, notes, uniforms)
+        _practise(t.size, t.probs, t.following, self.rule.hits, self.rule.strength, self.steps,
+                  self.q, self.w, self.totals, self.v, self.visits, notes, uniforms)
 
     def practise_random(self, pieces: int, rng: np.random.Generator, chunk: int = 20_000) -> None:
         while pieces > 0:
