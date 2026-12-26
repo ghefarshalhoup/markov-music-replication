@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 import math
 import sys
+import tempfile
 import time
 from multiprocessing import Pool
 from pathlib import Path
@@ -208,6 +209,7 @@ def test():
     best = json.loads((OUT / "tuning.json").read_text(encoding="utf-8"))["best"]
     jobs = [(i, kind, best[goal][kind], k, memory.MAX, 1, goal) for goal in LINES for k in range(RUNS) for i in range(len(RULES)) for kind in SETTINGS]
     results = run_all(jobs)
+    (Path(tempfile.gettempdir()) / "network_dial_runs.json").write_text(json.dumps(results), encoding="utf-8")   # in case the summary fails
     for rhythm in (False, True):
         SHARED["index", rhythm] = CopyIndex([m.tokens if rhythm else steps(m.pitches) for m in SHARED["train"]])
     old = json.loads((memory.OUT / "results.json").read_text(encoding="utf-8"))["rows"]
@@ -215,7 +217,7 @@ def test():
     rows, damages = [], []
     for i, (name, asked, early, world, strength, _, tries) in enumerate(RULES):
         melodies, sort_seconds = sorted_melodies(world, KEPT)
-        row = {"rule": name, "asked": asked, "early": early, "tries": tries, "seconds per melody, baseline": sort_seconds}
+        row = {"name": name, "asked": asked, "early": early, "tries": tries, "seconds per melody, baseline": sort_seconds}
         source = old_early if early else old
         row["untuned table"] = next(r["practice"] for r in source if r["memory"] and (
             r.get("rule") == name or (r["part"] == "how long" and f"note {r['gap']} back" == name and r["asked"] == asked)))
@@ -246,8 +248,8 @@ def test():
                                     **{k: float(np.mean([e[k] for e in each])) for k in each[0]}})
     slopes, rng = {}, np.random.default_rng(SEED)
     for asked in (30, 300):
-        mine = [r for r in rows if r["asked"] == asked and r["rule"].startswith("note") and r["rule"] != "note 1 back"]
-        x = [int(r["rule"].split()[1]) for r in mine]
+        mine = [r for r in rows if r["asked"] == asked and r["name"].startswith("note") and r["name"] != "note 1 back"]
+        x = [int(r["name"].split()[1]) for r in mine]
         for goal, kind in ((g, k) for g in LINES for k in SETTINGS):
             lines = [[math.inf if v is None else v for v in r[goal][kind]["lines"]] for r in mine]
             y = [np.median(v) for v in lines]
@@ -261,7 +263,7 @@ def test():
     text = ["# Network against table", "", "Plan: `reports/network_dial_plan.md`. Medians of 10 training runs (untuned table: 20).", "",
             f"Settings chosen by tuning: {best}", "", "| Slope of log(practice) on notes back (2 to 16) | Slope | 95% interval |", "|---|---|---|"]
     text += [f"| {k} | {s['slope']:.2f} | {s['interval'][0]:.2f} to {s['interval'][1]:.2f} |" for k, s in slopes.items()]
-    label = {id(r): f"{r['rule']}, 1 in {r['asked']}" + (", early points" if r["early"] else "") for r in rows}
+    label = {id(r): f"{r['name']}, 1 in {r['asked']}" + (", early points" if r["early"] else "") for r in rows}
     for goal in LINES:
         text += ["", f"## {goal.capitalize()} line", "", "| Rule | Tries | Untuned table (rule line) | Tuned table | Network | Runs there (table, network) | Rate at the end (table, network) |",
                  "|" + "---|" * 7]
