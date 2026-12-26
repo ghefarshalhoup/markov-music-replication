@@ -2,6 +2,8 @@
 
 Step 5 of the experiment. Plan and bet, committed before the run: [`memory_dial_plan.md`](memory_dial_plan.md). All numbers: [`results/memory_dial/summary.md`](../results/memory_dial/summary.md).
 
+> **Later correction:** a better tuned table did learn the returning rhythm with points at the end, after about 632,000 melodies. See [`network_dial_report.md`](network_dial_report.md).
+
 ## Answer
 
 **Yes, memory makes training much harder, even when the luck is the same.** For the two real rules, *when the points arrive* matters at least as much: with points only at the end of the melody, neither was learned.
