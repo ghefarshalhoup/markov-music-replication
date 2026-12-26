@@ -9,7 +9,9 @@ States are met one by one and kept in a hash table, because most of them are nev
 
 The pitch agent starts from the chain. The rhythm agent starts from the baseline's bar-aware sampler (its
 exact behaviour without rules), so that practice is spent on the rule and not on learning to fill bars.
-Points are given at the end of the piece only.
+Points are given at the end of the piece only, unless early is set: then the octave rule costs its points at the
+moment the range gets too wide, and the rhythm rule gives them at the moment the opening has come back. This does
+not change which behaviour is best (for the octave rule every piece's score drops by the same amount).
 """
 from __future__ import annotations
 
@@ -141,6 +143,15 @@ def _met(kind, mem_before, mem_after, s, a, mark):
 
 
 @njit(cache=True)
+def _points(kind, early, last, mem, mem2, s, a, mark, strength):
+    if early and kind == OCTAVE:
+        return -strength if mem2 == BROKEN and mem != BROKEN else 0.0
+    if early and kind == RHYTHM:
+        return strength if mem2 == DONE and mem != DONE else 0.0
+    return strength if last and _met(kind, mem, mem2, s, a, mark) else 0.0
+
+
+@njit(cache=True)
 def _base(kind, boost, mem, s, clock, size, probs, mark, out):
     """The baseline's probabilities in this state."""
     total = 0.0
@@ -182,7 +193,7 @@ def _pick(weights, n, goal):
 
 @njit(cache=True)
 def _practise(kind, gap, boost, use_memory, size, probs, following, cost, mark, child, info, used, slots, rows, filled,
-              strength, steps, q, w, totals, v, visits, notes, uniforms):
+              strength, early, steps, q, w, totals, v, visits, notes, uniforms):
     """One piece per entry of notes. Returns the pieces made; fewer than asked if the state table is full."""
     base = np.zeros(w.shape[1])
     contexts, k = len(size), 0
@@ -205,11 +216,10 @@ def _practise(kind, gap, boost, use_memory, size, probs, following, cost, mark, 
             k += 1
             mem2 = _remember(kind, gap, mem, s, a, clock, total, following, cost, mark, child, info, used)
             s2, clock2 = following[s, a], clock - cost[s, a]
-            if clock2 == 0:
-                target = strength if _met(kind, mem, mem2, s, a, mark) else 0.0
-            else:
+            target = _points(kind, early, clock2 == 0, mem, mem2, s, a, mark, strength)
+            if clock2 > 0:
                 r2 = _find(((mem2 if use_memory else 0) * contexts + s2) * 256 + clock2, slots, rows)
-                target = v[r2] if r2 >= 0 else 0.0                # never visited: worth nothing extra, as Q = 0 says
+                target += v[r2] if r2 >= 0 else 0.0               # never visited: worth nothing extra, as Q = 0 says
             visits[r, a] += 1
             q[r, a] += (target - q[r, a]) * steps[visits[r, a]]
             w[r, a] = base[a] * math.exp(q[r, a])
@@ -249,9 +259,9 @@ def _play(kind, gap, boost, use_memory, size, probs, following, cost, mark, chil
 
 
 class MemoryLearner:
-    def __init__(self, world: World, strength: float, power: float = 0.7, use_memory: bool = True,
+    def __init__(self, world: World, strength: float, power: float = 0.7, use_memory: bool = True, early: bool = False,
                  max_states: int = 4_000_000, max_openings: int = 1_000_000):
-        self.world, self.strength, self.power = world, strength, power
+        self.world, self.strength, self.power, self.early = world, strength, power, early
         width = world.probs.shape[2]
         # np.zeros takes real memory only for the rows that get used
         self.q, self.w = np.zeros((max_states, width)), np.zeros((max_states, width))
@@ -277,7 +287,7 @@ class MemoryLearner:
         self.pieces += len(notes)
         if self.pieces >= len(self.steps):                        # a state is met at most once per piece
             self.steps = np.maximum(np.arange(2 * self.pieces + 1), 1) ** -self.power
-        done = _practise(*self.fixed, self.filled, self.strength, self.steps, self.q, self.w, self.totals, self.v,
+        done = _practise(*self.fixed, self.filled, self.strength, self.early, self.steps, self.q, self.w, self.totals, self.v,
                          self.visits, notes, uniforms)
         return done == len(notes)
 

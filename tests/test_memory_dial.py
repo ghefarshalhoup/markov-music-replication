@@ -60,11 +60,11 @@ class Merged(SoftQLearner):
         qs[action] = old + (reward + self.value(nxt) - old) / n ** self.power
 
 
-def compare(world, slow, start, pieces=1500):
+def compare(world, slow, start, pieces=1500, early=False):
     rng = np.random.default_rng(3)
     notes = rng.choice(world.starts, size=pieces, p=world.share)
     uniforms = rng.random(int(notes.sum()))
-    fast = MemoryLearner(world, STRENGTH, max_states=50_000, max_openings=5_000)
+    fast = MemoryLearner(world, STRENGTH, max_states=50_000, max_openings=5_000, early=early)
     assert fast.practise(notes, uniforms)
     replay = Replay(uniforms)
     for n in notes:
@@ -73,7 +73,7 @@ def compare(world, slow, start, pieces=1500):
     mine = sorted(fast.q[fast.visits > 0])
     assert len(mine) == len(slow.visits)
     assert mine == pytest.approx(sorted(x for qs in slow.q.values() for x in qs.values()), abs=1e-9)
-    assert max(mine) > 1                                         # it did meet the rule
+    assert max(map(abs, mine)) > 1                                         # it did meet the rule
 
 
 def tables():
@@ -93,14 +93,20 @@ def test_echo(gap):
     assert last_note_luck(world) == pytest.approx(sampled_luck(world, 200_000, np.random.default_rng(0)), abs=0.006)
 
 
-def test_octave():
+@pytest.mark.parametrize("early", [False, True])
+def test_octave(early):
     m, t = tables()
     world = pitch_world(t, COUNTS, OCTAVE, t.pitch - 60)
 
     def summary(s):
         h = s[0]
         return h[-1:], s[1], ("broken" if h and max(h) - min(h) > 12 else (min(h), max(h)) if h else None)
-    compare(world, Merged(pitch_agent_with_history(m, lambda h: max(h) - min(h) <= 12), summary), lambda n: ((), n))
+    def narrow(h):
+        return not h or max(h) - min(h) <= 12
+    agent = pitch_agent_with_history(m, narrow)
+    if early:
+        agent.reward = lambda s, a: -STRENGTH if narrow(s[0]) and not narrow(s[0] + (a,)) else 0.0
+    compare(world, Merged(agent, summary), lambda n: ((), n), early=early)
 
 
 def bars_of(tokens):
@@ -113,7 +119,8 @@ def bars_of(tokens):
     return bars
 
 
-def test_opening_rhythm():
+@pytest.mark.parametrize("early", [False, True])
+def test_opening_rhythm(early):
     m = HigherOrderMC(1).fit(RHYTHMS, final=False)
     total = 64
     base = rhythm_agent(m, total=total)
@@ -134,9 +141,11 @@ def test_opening_rhythm():
         if bars[0] in bars[1:-1]:
             return last, s[1], "done"
         return last, s[1], tuple(bars[0]), bars[-1] == bars[0][:len(bars[-1])]
-    agent = Agent(data, lambda s, a: [(1, (s[0] + (a,), s[1] + token_length(a)))], lambda s: s[1] == total,
-                  lambda s, a: STRENGTH if s[1] + token_length(a) == total and returned(s[0] + (a,)) else 0.0)
-    compare(rhythm_world(m, total), Merged(agent, summary), lambda n: ((), 0), pieces=800)
+    def reward(s, a):
+        now = returned(s[0] + (a,)) and (not returned(s[0]) if early else s[1] + token_length(a) == total)
+        return STRENGTH if now else 0.0
+    agent = Agent(data, lambda s, a: [(1, (s[0] + (a,), s[1] + token_length(a)))], lambda s: s[1] == total, reward)
+    compare(rhythm_world(m, total), Merged(agent, summary), lambda n: ((), 0), pieces=800, early=early)
 
 
 def test_without_memory_it_is_the_first_dial_and_the_best_score_is_right():

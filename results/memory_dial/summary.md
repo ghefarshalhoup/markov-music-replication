@@ -2,6 +2,8 @@
 
 Plan: `reports/memory_dial_plan.md`. Medians of 20 training runs.
 
+**Two caveats.** The "how much" settings with 2 groups, and with 4 and 8 groups at 1 in 300, did not get the luck they were meant to have (see their tries), so their slopes above are not valid. The real rules were run again with earlier points: `early_points.json` and the report.
+
 | Slope of log(practice) | Slope | 95% interval | Settings |
 |---|---|---|---|
 | how long, gap 2 to 16, 1 in 30 | 1.34 | 1.32 to 1.50 | 4 |

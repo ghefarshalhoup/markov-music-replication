@@ -163,6 +163,7 @@ def main() -> None:
     def show(x):
         return "not reached" if math.isinf(x) else f"{float(f'{x:.3g}'):,.0f}" if x >= 10 else f"{x:.1f}"
     lines = ["# Memory dial", "", "Plan: `reports/memory_dial_plan.md`. Medians of 20 training runs.", "",
+             '**Two caveats.** The "how much" settings with 2 groups, and with 4 and 8 groups at 1 in 300, did not get the luck they were meant to have (see their tries), so their slopes above are not valid. The real rules were run again with earlier points: `early_points.json` and the report.', "",
              "| Slope of log(practice) | Slope | 95% interval | Settings |", "|---|---|---|---|"]
     lines += [f"| {k} | {s['slope']:.2f} | {s['interval'][0]:.2f} to {s['interval'][1]:.2f} | {s['settings']} |" if s else f"| {k} | - | - | - |"
               for k, s in slopes.items()]
