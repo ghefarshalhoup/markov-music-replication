@@ -30,10 +30,12 @@ SEED = dial.SEED + 3
 TRACES = (0.0, 0.9, 1.0)
 SETTINGS = {"table": [{"power": p, "trace": t} for p in (0.5, 0.7, 0.9) for t in TRACES],
             "network": [{"rate": r, "trace": t} for r in (3e-4, 1e-3, 3e-3) for t in TRACES]}
-TUNING_MAX, TUNING_RUNS, RUNS, KEPT = 300_000, 3, 10, 1000
+TUNING_MAX, TUNING_RUNS, RUNS, KEPT = 300_000, 3, 6, 1000
+MAX = 1_000_000                                     # lowered from 3,000,000 before any result, see the plan
 SAVE = {("note 16 back", 30, False), ("within an octave", 40, True), ("opening rhythm returns", 29, True)}
 CLEAN = 1.5                                         # bits per piece from the best behaviour
 LINES = ("rule", "clean")
+RAW = Path(tempfile.gettempdir()) / "network_dial_runs.jsonl"      # every run as it finishes, in case of a stop
 RULES: list = []                                    # (name, asked tries, early, world, strength, best score, tries)
 SHARED: dict = {}
 
@@ -144,6 +146,8 @@ def run_all(jobs):
         with Pool(workers, maxtasksperchild=1 if part is big else 10) as pool:
             for n, result in enumerate(pool.imap_unordered(one_run, part), 1):
                 results.append(result)
+                with RAW.open("a", encoding="utf-8") as f:
+                    f.write(json.dumps(result) + "\n")
                 if n % 20 == 0:
                     print(n, "of", len(part), round(time.time() - began), "s", flush=True)
     return results
@@ -207,9 +211,8 @@ def test():
     songs_and_heights()
     test_rules()
     best = json.loads((OUT / "tuning.json").read_text(encoding="utf-8"))["best"]
-    jobs = [(i, kind, best[goal][kind], k, memory.MAX, 1, goal) for goal in LINES for k in range(RUNS) for i in range(len(RULES)) for kind in SETTINGS]
+    jobs = [(i, kind, best[goal][kind], k, MAX, 1, goal) for goal in LINES for k in range(RUNS) for i in range(len(RULES)) for kind in SETTINGS]
     results = run_all(jobs)
-    (Path(tempfile.gettempdir()) / "network_dial_runs.json").write_text(json.dumps(results), encoding="utf-8")   # in case the summary fails
     for rhythm in (False, True):
         SHARED["index", rhythm] = CopyIndex([m.tokens if rhythm else steps(m.pitches) for m in SHARED["train"]])
     old = json.loads((memory.OUT / "results.json").read_text(encoding="utf-8"))["rows"]
@@ -260,7 +263,7 @@ def test():
 
     def show(v):
         return "not reached" if math.isinf(v) else f"{float(f'{v:.3g}'):,.0f}" if v >= 100 else f"{v:.3g}"
-    text = ["# Network against table", "", "Plan: `reports/network_dial_plan.md`. Medians of 10 training runs (untuned table: 20).", "",
+    text = ["# Network against table", "", "Plan: `reports/network_dial_plan.md`. Medians of 6 training runs, at most 1,000,000 melodies each (untuned table: 20).", "",
             f"Settings chosen by tuning: {best}", "", "| Slope of log(practice) on notes back (2 to 16) | Slope | 95% interval |", "|---|---|---|"]
     text += [f"| {k} | {s['slope']:.2f} | {s['interval'][0]:.2f} to {s['interval'][1]:.2f} |" for k, s in slopes.items()]
     label = {id(r): f"{r['name']}, 1 in {r['asked']}" + (", early points" if r["early"] else "") for r in rows}

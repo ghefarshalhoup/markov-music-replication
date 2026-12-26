@@ -65,3 +65,9 @@ So there are now two finish lines, and each learner is tuned for each of them wi
 - **Clean line** (added): the same, *and* the learner is at most 1.5 bits per piece from the best behaviour, at three checks in a row. 1.5 is a round number just above what the table had at its 80% line on every memory-dial rule (0.7 to 1.45).
 
 The bets are judged on the rule line, as written, and on the clean line next to it. The clean line is the fairer comparison. A tuning run that does not get there counts as 600,000, as before.
+
+## Second amendment: a smaller test, before any test result
+
+The first start of the test was stopped after 20 of 560 runs, without looking at them, because it would have taken over three hours: a melody costs the network about ten times the computing time. The test now has **6 runs per setting** instead of 10, and **at most 1,000,000 melodies** instead of 3,000,000, for both learners. A bet that needs a number beyond 1,000,000 can then only be judged as "at least".
+
+A short trial of the reporting code (one run per rule, at most 3,000 melodies, partly other settings) did show that the network passes the rule line on the octave within 1,000 melodies. The bets were committed before that and are unchanged.
