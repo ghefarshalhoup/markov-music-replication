@@ -3,7 +3,7 @@
 The learner is the one in markov_music.fast_practice, with one more part in its state: what it must remember.
     note      nothing            the last note is one of the targets (the rarity dial's rules)
     echo      one earlier note   the last note is in the same group as the note `gap` notes before it
-    octave    lowest and highest highest and lowest note at most 12 semitones apart
+    octave    lowest and highest highest and lowest note at most 12 semitones apart (or `gap`, if given)
     rhythm    the first bar      the rhythm of bar 1 (3+ notes) comes back exactly in a later bar
 States are met one by one and kept in a hash table, because most of them are never visited.
 
@@ -105,7 +105,7 @@ def _remember(kind, gap, mem, s, a, clock, total, following, cost, mark, child, 
             return mem
         low, high = (x, x) if mem == 0 else ((mem - 1) // 64, (mem - 1) % 64)
         low, high = min(low, x), max(high, x)
-        return BROKEN if high - low > 12 else 1 + 64 * low + high
+        return BROKEN if high - low > (gap or 12) else 1 + 64 * low + high
     if mem == DONE or mem == NEVER:
         return mem
     if mem == 0:
@@ -233,14 +233,66 @@ def _practise(kind, gap, boost, use_memory, size, probs, following, cost, mark, 
 
 
 @njit(cache=True)
+def _practise_backward(kind, gap, boost, use_memory, size, probs, following, cost, mark, child, info, used, slots, rows, filled,
+                       strength, early, steps, q, w, totals, v, visits, notes, uniforms, trace):
+    """As _practise, but a piece is played first and then learned from its last note back to its first, so that
+    points reach the opening within one piece. The target mixes the value of the next state with what really
+    followed (trace = 0: only the value; trace = 1: only what followed, points minus the distance moved)."""
+    base = np.zeros(w.shape[1])
+    longest = int(notes.max()) + 1
+    path, points = np.zeros((longest, 3), dtype=np.int64), np.zeros(longest)
+    contexts, k = len(size), 0
+    for piece, total in enumerate(notes):
+        if filled[0] + total + 1 > len(w):
+            return piece
+        s, mem, clock, n = 0, 0, total, 0
+        while clock > 0:
+            key = ((mem if use_memory else 0) * contexts + s) * 256 + clock
+            r = _find(key, slots, rows)
+            if r < 0:
+                _base(kind, boost, mem, s, clock, size, probs, mark, base)
+                i, r = -1 - r, filled[0]
+                filled[0] += 1
+                slots[i], rows[i] = key + 1, r
+                for a in range(size[s]):
+                    w[r, a] = base[a]
+                    totals[r] += base[a]
+            a = _pick(w[r], size[s], uniforms[k] * totals[r])
+            k += 1
+            mem2 = _remember(kind, gap, mem, s, a, clock, total, following, cost, mark, child, info, used)
+            clock2 = clock - cost[s, a]
+            path[n, 0], path[n, 1], path[n, 2] = r, a, s
+            points[n] = _points(kind, early, clock2 == 0, mem, mem2, s, a, mark, strength)
+            n += 1
+            s, mem, clock = following[s, a], mem2, clock2
+        ahead = 0.0                                                # worth of what follows this choice
+        for i in range(n - 1, -1, -1):
+            r, a, s = path[i]
+            target = points[i] + ahead
+            before = q[r, a]
+            moved = before - v[r]                                  # log(behaviour / baseline) when it was played
+            visits[r, a] += 1
+            q[r, a] += (target - before) * steps[visits[r, a]]
+            w[r, a] *= math.exp(q[r, a] - before)
+            t = 0.0
+            for b in range(size[s]):
+                t += w[r, b]
+            totals[r] = t
+            v[r] = math.log(t)
+            ahead = (1 - trace) * v[r] + trace * (target - moved)
+    return len(notes)
+
+
+@njit(cache=True)
 def _play(kind, gap, boost, use_memory, size, probs, following, cost, mark, child, info, used, slots, rows, w, totals,
-          notes, uniforms):
-    """Pieces with the present behaviour, without learning: is the rule met, and log(behaviour / baseline)."""
+          notes, uniforms, pieces):
+    """Pieces with the present behaviour, without learning: is the rule met, and log(behaviour / baseline).
+    pieces[i], if there is room, gets the values played."""
     base = np.zeros(w.shape[1])
     met, moved = np.zeros(len(notes)), np.zeros(len(notes))
     contexts, k = len(size), 0
     for piece, total in enumerate(notes):
-        s, mem, clock = 0, 0, total
+        s, mem, clock, n = 0, 0, total, 0
         while clock > 0:
             r = _find(((mem if use_memory else 0) * contexts + s) * 256 + clock, slots, rows)
             _base(kind, boost, mem, s, clock, size, probs, mark, base)
@@ -254,14 +306,18 @@ def _play(kind, gap, boost, use_memory, size, probs, following, cost, mark, chil
             s2, clock2 = following[s, a], clock - cost[s, a]
             if clock2 == 0 and _met(kind, mem, mem2, s, a, mark):
                 met[piece] = 1.0
+            if pieces.shape[0] > 0:
+                pieces[piece, n] = s2
+            n += 1
             s, mem, clock = s2, mem2, clock2
     return met, moved
 
 
 class MemoryLearner:
     def __init__(self, world: World, strength: float, power: float = 0.7, use_memory: bool = True, early: bool = False,
+                 trace: float | None = None,
                  max_states: int = 4_000_000, max_openings: int = 1_000_000):
-        self.world, self.strength, self.power, self.early = world, strength, power, early
+        self.world, self.strength, self.power, self.early, self.trace = world, strength, power, early, trace
         width = world.probs.shape[2]
         # np.zeros takes real memory only for the rows that get used
         self.q, self.w = np.zeros((max_states, width)), np.zeros((max_states, width))
@@ -287,8 +343,9 @@ class MemoryLearner:
         self.pieces += len(notes)
         if self.pieces >= len(self.steps):                        # a state is met at most once per piece
             self.steps = np.maximum(np.arange(2 * self.pieces + 1), 1) ** -self.power
-        done = _practise(*self.fixed, self.filled, self.strength, self.early, self.steps, self.q, self.w, self.totals, self.v,
-                         self.visits, notes, uniforms)
+        learn = (*self.fixed, self.filled, self.strength, self.early, self.steps, self.q, self.w, self.totals, self.v,
+                 self.visits, notes, uniforms)
+        done = _practise(*learn) if self.trace is None else _practise_backward(*learn, self.trace)
         return done == len(notes)
 
     def practise_random(self, pieces: int, rng: np.random.Generator, chunk: int = 20_000) -> bool:
@@ -299,8 +356,11 @@ class MemoryLearner:
             pieces -= len(notes)
         return True
 
-    def play(self, notes: np.ndarray, uniforms: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-        return _play(*self.fixed, self.w, self.totals, notes, uniforms)
+    def play(self, notes: np.ndarray, uniforms: np.ndarray, keep: bool = False) -> tuple:
+        """Rule met, log(behaviour / baseline) and, with keep, the values played (as rows of the baseline's table)."""
+        pieces = np.zeros((len(notes), int(notes.max())) if keep else (0, 0), dtype=np.int64)
+        met, moved = _play(*self.fixed, self.w, self.totals, notes, uniforms, pieces)
+        return (met, moved, pieces) if keep else (met, moved)
 
     def measure(self, pieces: int, rng: np.random.Generator) -> tuple[float, float]:
         """Share of pieces that follow the rule, and mean log(behaviour / baseline) in nats per piece."""
