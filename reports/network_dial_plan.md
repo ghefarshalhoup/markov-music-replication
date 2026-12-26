@@ -54,3 +54,14 @@ For the octave, the returning rhythm (early points) and the note 16 back (1 in 3
 - **Copying:** longest stretch found in a training song, and share of 4-note patterns found there.
 
 Pitch rules are measured on pitch steps, the rhythm rule on lengths, with the module's own functions.
+
+## Amendment after tuning, before any test run
+
+Tuning showed a hole in the 80% line. The network passed it on "within 16 semitones" after about 170 to 500 melodies by squeezing every melody into a few neighbouring notes: 94 to 100% within the rule, but up to 19 bits per piece from the best behaviour. It follows the rule and ruins the music. The table cannot do this so quickly, so the 80% line alone would flatter the network.
+
+So there are now two finish lines, and each learner is tuned for each of them with the same 9 settings, rules and budget:
+
+- **Rule line** (as planned): the rule is followed at least 80% of the time.
+- **Clean line** (added): the same, *and* the learner is at most 1.5 bits per piece from the best behaviour, at three checks in a row. 1.5 is a round number just above what the table had at its 80% line on every memory-dial rule (0.7 to 1.45).
+
+The bets are judged on the rule line, as written, and on the clean line next to it. The clean line is the fairer comparison. A tuning run that does not get there counts as 600,000, as before.

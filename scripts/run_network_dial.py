@@ -1,4 +1,5 @@
 """Network against table, as fixed in reports/network_dial_plan.md. Writes results/network_dial/.
+Each learner has one setting for the rule line and one for the clean line (see the amendment of the plan).
 
     python -I scripts/run_network_dial.py tune      # tuning.json
     python -I scripts/run_network_dial.py test      # results.json and summary.md
@@ -30,6 +31,8 @@ SETTINGS = {"table": [{"power": p, "trace": t} for p in (0.5, 0.7, 0.9) for t in
             "network": [{"rate": r, "trace": t} for r in (3e-4, 1e-3, 3e-3) for t in TRACES]}
 TUNING_MAX, TUNING_RUNS, RUNS, KEPT = 300_000, 3, 10, 1000
 SAVE = {("note 16 back", 30, False), ("within an octave", 40, True), ("opening rhythm returns", 29, True)}
+CLEAN = 1.5                                         # bits per piece from the best behaviour
+LINES = ("rule", "clean")
 RULES: list = []                                    # (name, asked tries, early, world, strength, best score, tries)
 SHARED: dict = {}
 
@@ -89,7 +92,7 @@ def make(kind, setting, rule, seed):
 
 
 def one_run(job):
-    index, kind, setting, repeat, most, stage = job
+    index, kind, setting, repeat, most, stage, goal = job
     rule = RULES[index]
     world, strength, best = rule[3:6]
     seeds = [SEED, stage, index, repeat]
@@ -113,7 +116,9 @@ def one_run(job):
         out["rates"].append(rate)
         out["seconds"].append(seconds)
         bits.append((best - (strength * rate - moved)) / math.log(2))
-        line = dial.first_held(out["rates"])
+        good = {"rule": out["rates"], "clean": [r if b <= CLEAN else 0.0 for r, b in zip(out["rates"], bits)]}
+        out |= {name: None if (at := dial.first_held(good[name])) is None else memory.CHECKS[at] for name in LINES}
+        line = dial.first_held(good[goal])
         if line is not None:
             out |= {"line": memory.CHECKS[line], "rate at line": out["rates"][line], "bits at line": bits[line],
                     "seconds at line": out["seconds"][line]}
@@ -127,7 +132,7 @@ def one_run(job):
     if stage == 1 and (rule[0], rule[1], rule[2]) in SAVE and repeat < 5 and out["line"] is not None:
         good = np.flatnonzero(met)[:KEPT]
         out["kept"] = [pieces[i][pieces[i] > 0].tolist() for i in good]
-    return index, kind, setting, out
+    return index, kind, setting, goal, out
 
 
 def run_all(jobs):
@@ -146,19 +151,21 @@ def run_all(jobs):
 def tune():
     songs_and_heights()
     tuning_rules()
-    jobs = [(i, kind, s, k, TUNING_MAX, 0) for k in range(TUNING_RUNS) for i in range(len(RULES)) for kind in SETTINGS for s in SETTINGS[kind]]
+    jobs = [(i, kind, s, k, TUNING_MAX, 0, "clean") for k in range(TUNING_RUNS) for i in range(len(RULES)) for kind in SETTINGS for s in SETTINGS[kind]]
     results = run_all(jobs)
-    table = {}
-    for kind, settings in SETTINGS.items():
-        table[kind] = []
-        for s in settings:
-            practice = [[o["line"] for i, k, t, o in results if i == rule and k == kind and t == s] for rule in range(len(RULES))]
-            score = float(np.mean([math.log10(p or 2 * TUNING_MAX) for ps in practice for p in ps]))
-            table[kind].append({**s, "score": score, "practice": practice})
-        table[kind].sort(key=lambda r: r["score"])
-        for r in table[kind]:
-            print(kind, r)
-    best = {kind: {k: rows[0][k] for k in SETTINGS[kind][0]} for kind, rows in table.items()}
+    table, best = {}, {}
+    for goal in LINES:
+        best[goal], table[goal] = {}, {}
+        for kind, settings in SETTINGS.items():
+            rows = []
+            for s in settings:
+                practice = [[o[goal] for i, k, t, _, o in results if i == rule and k == kind and t == s] for rule in range(len(RULES))]
+                score = float(np.mean([math.log10(p or 2 * TUNING_MAX) for ps in practice for p in ps]))
+                rows.append({**s, "score": score, "practice": practice})
+            rows.sort(key=lambda r: r["score"])
+            table[goal][kind], best[goal][kind] = rows, {k: rows[0][k] for k in settings[0]}
+            for r in rows:
+                print(goal, kind, r)
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "tuning.json").write_text(json.dumps({"rules": [r[:3] for r in RULES], "best": best, "tried": table}, indent=1), encoding="utf-8")
     print(best)
@@ -199,7 +206,7 @@ def test():
     songs_and_heights()
     test_rules()
     best = json.loads((OUT / "tuning.json").read_text(encoding="utf-8"))["best"]
-    jobs = [(i, kind, best[kind], k, memory.MAX, 1) for k in range(RUNS) for i in range(len(RULES)) for kind in SETTINGS]
+    jobs = [(i, kind, best[goal][kind], k, memory.MAX, 1, goal) for goal in LINES for k in range(RUNS) for i in range(len(RULES)) for kind in SETTINGS]
     results = run_all(jobs)
     for rhythm in (False, True):
         SHARED["index", rhythm] = CopyIndex([m.tokens if rhythm else steps(m.pitches) for m in SHARED["train"]])
@@ -213,38 +220,40 @@ def test():
         row["untuned table"] = next(r["practice"] for r in source if r["memory"] and (
             r.get("rule") == name or (r["part"] == "how long" and f"note {r['gap']} back" == name and r["asked"] == asked)))
         saved = {}
-        for kind in SETTINGS:
-            outs = [o for j, k, _, o in results if j == i and k == kind]
-            play = float(np.median([o["seconds per melody"] for o in outs]))
-            tip = [None if o["line"] is None else o["line"] / (tries - 1 / o["rate at line"]) for o in outs]
-            time_tip = []
-            for o in outs:
-                saves = tries * sort_seconds - play / o.get("rate at line", 0.8)
-                time_tip.append(None if o["line"] is None or saves <= 0 else o["seconds at line"] / saves)
-            row[kind] = {"practice": dial.median([o["line"] for o in outs]), "reached": sum(o["line"] is not None for o in outs),
-                         "lines": [o["line"] for o in outs], "tipping point": dial.median(tip), "seconds": dial.median([o.get("seconds at line") for o in outs]),
-                         "tipping point in time": dial.median(time_tip), "seconds per melody": play,
-                         "bits at line": dial.median([o.get("bits at line") for o in outs]), "last rate": float(np.median([o["last rate"] for o in outs])),
-                         "most pieces": max(o["pieces made"] for o in outs)}
-            saved[kind] = [o["kept"] for o in outs if "kept" in o]
+        for goal in LINES:
+            row[goal] = {}
+            for kind in SETTINGS:
+                outs = [o for j, k, _, g, o in results if j == i and k == kind and g == goal]
+                play = float(np.median([o["seconds per melody"] for o in outs]))
+                tip = [None if o["line"] is None else o["line"] / (tries - 1 / o["rate at line"]) for o in outs]
+                time_tip = []
+                for o in outs:
+                    saves = tries * sort_seconds - play / o.get("rate at line", 0.8)
+                    time_tip.append(None if o["line"] is None or saves <= 0 else o["seconds at line"] / saves)
+                row[goal][kind] = {"practice": dial.median([o["line"] for o in outs]), "reached": sum(o["line"] is not None for o in outs),
+                             "lines": [o["line"] for o in outs], "tipping point": dial.median(tip), "seconds": dial.median([o.get("seconds at line") for o in outs]),
+                             "tipping point in time": dial.median(time_tip), "seconds per melody": play,
+                             "bits at line": dial.median([o.get("bits at line") for o in outs]), "last rate": float(np.median([o["last rate"] for o in outs])),
+                             "most pieces": max(o["pieces made"] for o in outs)}
+                saved[goal, kind] = [o["kept"] for o in outs if "kept" in o]
         rows.append(row)
         if (name, asked, early) in SAVE:
             damages.append({"rule": name, "who": "sorting", **damage(name, melodies)})
-            for kind, runs in saved.items():
+            for (goal, kind), runs in saved.items():
                 if runs:
                     each = [damage(name, r) for r in runs]
-                    damages.append({"rule": name, "who": kind, "runs": len(runs), "melodies per run": min(map(len, runs)),
+                    damages.append({"rule": name, "who": f"{kind}, {goal} line", "runs": len(runs), "melodies per run": min(map(len, runs)),
                                     **{k: float(np.mean([e[k] for e in each])) for k in each[0]}})
     slopes, rng = {}, np.random.default_rng(SEED)
     for asked in (30, 300):
         mine = [r for r in rows if r["asked"] == asked and r["rule"].startswith("note") and r["rule"] != "note 1 back"]
         x = [int(r["rule"].split()[1]) for r in mine]
-        for kind in SETTINGS:
-            lines = [[math.inf if v is None else v for v in r[kind]["lines"]] for r in mine]
+        for goal, kind in ((g, k) for g in LINES for k in SETTINGS):
+            lines = [[math.inf if v is None else v for v in r[goal][kind]["lines"]] for r in mine]
             y = [np.median(v) for v in lines]
             if np.isfinite(y).all():
                 boot = [dial.slope(x, ys) for ys in ([np.median(rng.choice(v, RUNS)) for v in lines] for _ in range(2000)) if np.isfinite(ys).all()]
-                slopes[f"{kind}, 1 in {asked}"] = {"slope": dial.slope(x, y), "interval": [float(np.percentile(boot, q)) for q in (2.5, 97.5)]}
+                slopes[f"{goal} line, {kind}, 1 in {asked}"] = {"slope": dial.slope(x, y), "interval": [float(np.percentile(boot, q)) for q in (2.5, 97.5)]}
     (OUT / "results.json").write_text(json.dumps({"settings": best, "slopes": slopes, "rows": rows, "damage": damages}, indent=1), encoding="utf-8")
 
     def show(v):
@@ -252,16 +261,18 @@ def test():
     text = ["# Network against table", "", "Plan: `reports/network_dial_plan.md`. Medians of 10 training runs (untuned table: 20).", "",
             f"Settings chosen by tuning: {best}", "", "| Slope of log(practice) on notes back (2 to 16) | Slope | 95% interval |", "|---|---|---|"]
     text += [f"| {k} | {s['slope']:.2f} | {s['interval'][0]:.2f} to {s['interval'][1]:.2f} |" for k, s in slopes.items()]
-    text += ["", "| Rule | Tries | Untuned table | Tuned table | Network | Runs there (table, network) | Rate at the end (table, network) |", "|" + "---|" * 7]
     label = {id(r): f"{r['rule']}, 1 in {r['asked']}" + (", early points" if r["early"] else "") for r in rows}
-    text += [f"| {label[id(r)]} | {show(r['tries'])} | {show(r['untuned table'])} | {show(r['table']['practice'])} | {show(r['network']['practice'])} | "
-             f"{r['table']['reached']}, {r['network']['reached']} | {r['table']['last rate']:.2f}, {r['network']['last rate']:.2f} |" for r in rows]
-    text += ["", "| Rule | Tipping point in melodies (table, network) | Practice seconds (table, network) | Tipping point in time (table, network) | "
-             "Bits off at the line (table, network) |", "|" + "---|" * 5]
-    text += [f"| {label[id(r)]} | " + " | ".join(", ".join(show(r[k][key]) for k in SETTINGS) for key in
-                                                  ("tipping point", "seconds", "tipping point in time", "bits at line")) + " |" for r in rows]
+    for goal in LINES:
+        text += ["", f"## {goal.capitalize()} line", "", "| Rule | Tries | Untuned table (rule line) | Tuned table | Network | Runs there (table, network) | Rate at the end (table, network) |",
+                 "|" + "---|" * 7]
+        text += [f"| {label[id(r)]} | {show(r['tries'])} | {show(r['untuned table'])} | {show(r[goal]['table']['practice'])} | {show(r[goal]['network']['practice'])} | "
+                 f"{r[goal]['table']['reached']}, {r[goal]['network']['reached']} | {r[goal]['table']['last rate']:.2f}, {r[goal]['network']['last rate']:.2f} |" for r in rows]
+        text += ["", "| Rule | Tipping point in melodies (table, network) | Practice seconds (table, network) | Tipping point in time (table, network) | "
+                 "Bits off at the line (table, network) |", "|" + "---|" * 5]
+        text += [f"| {label[id(r)]} | " + " | ".join(", ".join(show(r[goal][k][key]) for k in SETTINGS) for key in
+                                                      ("tipping point", "seconds", "tipping point in time", "bits at line")) + " |" for r in rows]
     keys = [k for k in damages[0] if k not in ("rule", "who")]
-    text += ["", "| Damage | Who | " + " | ".join(keys) + " |", "|" + "---|" * (2 + len(keys))]
+    text += ["", "## Damage", "", "| Damage | Who | " + " | ".join(keys) + " |", "|" + "---|" * (2 + len(keys))]
     text += [f"| {d['rule']} | {d['who']} | " + " | ".join(f"{d[k]:.3f}" for k in keys) + " |" for d in damages]
     text += ["", "\"not reached\" for a tipping point in time also means: a good melody costs more time from the learner than from sorting."]
     (OUT / "summary.md").write_text("\n".join(text) + "\n", encoding="utf-8")
