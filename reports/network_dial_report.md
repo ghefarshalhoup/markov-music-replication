@@ -32,11 +32,11 @@ With only "follow the rule 80% of the time" as the goal, the network finished th
 | Melodies that are unique | 100% | **81%** | 100% |
 | Longest stretch from a training song (in steps between notes) | 7.3 | **11.3** | 7.4 |
 
-At the clean line, variety and copying are the same as for sorting, within a few percent, for both learners and all three rules measured.
+At the clean line, variety and copying are close to those of sorting for both learners and all three rules measured. The table is slightly less varied on "16 notes back" (2.1% shared patterns against 1.7%) and copies slightly longer stretches on the rhythm rule (15.3 against 14.2).
 
 ## Computing time
 
-A practice melody costs the network 70 to 90 millionths of a second, the table 2 to 15. In seconds the network wins only on the octave rule (1.7 against 7.6 with points at once). Counted in time, training pays off much later than counted in melodies: for the network on the octave rule with points at once, after about 14,000 melodies instead of 470. Making a melody with the plain chain is very cheap here; with a large music model as the base this would look different.
+A practice melody costs the network about 70 to 90 millionths of a second, the table mostly 7 to 17. In seconds the network wins only on the octave rule (1.7 against 7.6 with points at once). Counted in time, training pays off much later than counted in melodies: for the network on the octave rule with points at once, after about 14,000 melodies instead of 470. Making a melody with the plain chain is very cheap here; with a large music model as the base this would look different.
 
 ## The bets
 
