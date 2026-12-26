@@ -1,0 +1,1448 @@
+{
+ "settings": {
+  "rule": {
+   "table": {
+    "power": 0.5,
+    "trace": 0.0
+   },
+   "network": {
+    "rate": 0.003,
+    "trace": 1.0
+   }
+  },
+  "clean": {
+   "table": {
+    "power": 0.5,
+    "trace": 0.0
+   },
+   "network": {
+    "rate": 0.001,
+    "trace": 0.0
+   }
+  }
+ },
+ "slopes": {
+  "rule line, table, 1 in 30": {
+   "slope": 1.1686379071907398,
+   "interval": [
+    0.9177283838847918,
+    1.2888299284611606
+   ]
+  },
+  "rule line, network, 1 in 30": {
+   "slope": 0.5523773767986173,
+   "interval": [
+    0.4113463969923429,
+    1.1118999862180954
+   ]
+  },
+  "clean line, table, 1 in 30": {
+   "slope": 1.1686379071907398,
+   "interval": [
+    0.9177283838847918,
+    1.2888299284611606
+   ]
+  },
+  "clean line, network, 1 in 30": {
+   "slope": 0.38318182721185934,
+   "interval": [
+    0.30426984791871686,
+    0.45849621259276635
+   ]
+  },
+  "rule line, table, 1 in 300": {
+   "slope": 0.33599190558893205,
+   "interval": [
+    0.11366049817532414,
+    0.4997715364720545
+   ]
+  },
+  "clean line, table, 1 in 300": {
+   "slope": 0.33599190558893205,
+   "interval": [
+    0.11732762870585563,
+    0.5111323472245908
+   ]
+  }
+ },
+ "rows": [
+  {
+   "name": "note 1 back",
+   "asked": 30,
+   "early": false,
+   "tries": 30.0,
+   "seconds per melody, baseline": 3.988076274999841e-06,
+   "untuned table": 619.0,
+   "rule": {
+    "table": {
+     "practice": 681.0,
+     "reached": 6,
+     "lines": [
+      743,
+      2662,
+      430,
+      743,
+      619,
+      430
+     ],
+     "tipping point": 23.65921780914463,
+     "seconds": 0.023223873999988598,
+     "tipping point in time": 208.31349219694243,
+     "seconds per melody": 6.7038720999988755e-06,
+     "bits at line": 1.1483554534790623,
+     "last rate": 0.8265,
+     "most pieces": 3834
+    },
+    "network": {
+     "practice": 10494.0,
+     "reached": 6,
+     "lines": [
+      9540,
+      19781,
+      9540,
+      16484,
+      9540,
+      11448
+     ],
+     "tipping point": 364.64999298764064,
+     "seconds": 1.1578692750000101,
+     "tipping point in time": 22515.03637849196,
+     "seconds per melody": 5.6196813699997954e-05,
+     "bits at line": 0.7586741417795229,
+     "last rate": 0.8502000000000001,
+     "most pieces": 28485
+    }
+   },
+   "clean": {
+    "table": {
+     "practice": 681.0,
+     "reached": 6,
+     "lines": [
+      743,
+      2662,
+      430,
+      743,
+      619,
+      430
+     ],
+     "tipping point": 23.65921780914463,
+     "seconds": 0.022613640999992413,
+     "tipping point in time": 200.6245248310932,
+     "seconds per melody": 5.566102000000228e-06,
+     "bits at line": 1.1483554534790623,
+     "last rate": 0.8265,
+     "most pieces": 3834
+    },
+    "network": {
+     "practice": 6073.0,
+     "reached": 6,
+     "lines": [
+      6625,
+      5521,
+      6625,
+      6625,
+      5521,
+      5521
+     ],
+     "tipping point": 210.99140386904298,
+     "seconds": 0.4182293599999935,
+     "tipping point in time": 5502.498770320326,
+     "seconds per melody": 3.6202298600000035e-05,
+     "bits at line": 0.5293023241010029,
+     "last rate": 0.8566,
+     "most pieces": 9540
+    }
+   }
+  },
+  {
+   "name": "note 2 back",
+   "asked": 30,
+   "early": false,
+   "tries": 30.0,
+   "seconds per melody, baseline": 3.993717424999943e-06,
+   "untuned table": 2662.0,
+   "rule": {
+    "table": {
+     "practice": 1695.0,
+     "reached": 6,
+     "lines": [
+      1849,
+      1541,
+      1284,
+      1284,
+      3834,
+      2219
+     ],
+     "tipping point": 58.9129542625818,
+     "seconds": 0.032499658999978025,
+     "tipping point in time": 290.9878023760019,
+     "seconds per melody": 6.655568500000697e-06,
+     "bits at line": 1.1847683399600515,
+     "last rate": 0.8267,
+     "most pieces": 5521
+    },
+    "network": {
+     "practice": 13737.0,
+     "reached": 6,
+     "lines": [
+      23738,
+      16484,
+      13737,
+      13737,
+      13737,
+      13737
+     ],
+     "tipping point": 477.4668323230762,
+     "seconds": 1.488686854999976,
+     "tipping point in time": 28590.21004727597,
+     "seconds per melody": 5.509859490000011e-05,
+     "bits at line": 0.8355445436957128,
+     "last rate": 0.8296,
+     "most pieces": 34182
+    }
+   },
+   "clean": {
+    "table": {
+     "practice": 1695.0,
+     "reached": 6,
+     "lines": [
+      1849,
+      1541,
+      1284,
+      1284,
+      3834,
+      2219
+     ],
+     "tipping point": 58.9129542625818,
+     "seconds": 0.028188840499996815,
+     "tipping point in time": 247.0989922528721,
+     "seconds per melody": 4.613177400000801e-06,
+     "bits at line": 1.1847683399600515,
+     "last rate": 0.8267,
+     "most pieces": 5521
+    },
+    "network": {
+     "practice": 11448.0,
+     "reached": 6,
+     "lines": [
+      11448,
+      9540,
+      11448,
+      11448,
+      11448,
+      11448
+     ],
+     "tipping point": 397.7595048369609,
+     "seconds": 0.7807175550000167,
+     "tipping point in time": 10332.265855433085,
+     "seconds per melody": 3.6026257499997884e-05,
+     "bits at line": 0.5502553222572915,
+     "last rate": 0.8593999999999999,
+     "most pieces": 16484
+    }
+   }
+  },
+  {
+   "name": "note 4 back",
+   "asked": 30,
+   "early": false,
+   "tries": 30.0,
+   "seconds per melody, baseline": 4.003549875000089e-06,
+   "untuned table": 3834.0,
+   "rule": {
+    "table": {
+     "practice": 3195.0,
+     "reached": 6,
+     "lines": [
+      3195,
+      3834,
+      3195,
+      4601,
+      3195,
+      2219
+     ],
+     "tipping point": 111.06846380489657,
+     "seconds": 0.048357856999986626,
+     "tipping point in time": 432.15775891377166,
+     "seconds per melody": 6.6671499999997774e-06,
+     "bits at line": 1.134907206014506,
+     "last rate": 0.8312999999999999,
+     "most pieces": 6625
+    },
+    "network": {
+     "practice": 26111.5,
+     "reached": 6,
+     "lines": [
+      23738,
+      49222,
+      19781,
+      16484,
+      28485,
+      28485
+     ],
+     "tipping point": 907.4558430297366,
+     "seconds": 2.094507308000022,
+     "tipping point in time": 37190.4567597554,
+     "seconds per melody": 5.2119095199997645e-05,
+     "bits at line": 0.7947961134647545,
+     "last rate": 0.8451,
+     "most pieces": 70880
+    }
+   },
+   "clean": {
+    "table": {
+     "practice": 3195.0,
+     "reached": 6,
+     "lines": [
+      3195,
+      3834,
+      3195,
+      4601,
+      3195,
+      2219
+     ],
+     "tipping point": 111.06846380489657,
+     "seconds": 0.03804507800000945,
+     "tipping point in time": 332.9333715659682,
+     "seconds per melody": 4.69993099999968e-06,
+     "bits at line": 1.134907206014506,
+     "last rate": 0.8312999999999999,
+     "most pieces": 6625
+    },
+    "network": {
+     "practice": 16484.0,
+     "reached": 6,
+     "lines": [
+      16484,
+      16484,
+      16484,
+      16484,
+      16484,
+      16484
+     ],
+     "tipping point": 572.9190835720259,
+     "seconds": 1.1232965710000018,
+     "tipping point in time": 14705.35896102319,
+     "seconds per melody": 3.5472781499999685e-05,
+     "bits at line": 0.4717587797020063,
+     "last rate": 0.8565,
+     "most pieces": 23738
+    }
+   }
+  },
+  {
+   "name": "note 8 back",
+   "asked": 30,
+   "early": false,
+   "tries": 30.0,
+   "seconds per melody, baseline": 3.991568500000398e-06,
+   "untuned table": 11448.0,
+   "rule": {
+    "table": {
+     "practice": 6625.0,
+     "reached": 6,
+     "lines": [
+      5521,
+      6625,
+      6625,
+      6625,
+      7950,
+      6625
+     ],
+     "tipping point": 230.2589864391087,
+     "seconds": 0.07944500000000011,
+     "tipping point in time": 713.8156769103141,
+     "seconds per melody": 6.822553599999105e-06,
+     "bits at line": 1.1043727565365433,
+     "last rate": 0.8452999999999999,
+     "most pieces": 11448
+    },
+    "network": {
+     "practice": 45120.5,
+     "reached": 6,
+     "lines": [
+      49222,
+      122481,
+      70880,
+      41019,
+      41019,
+      41019
+     ],
+     "tipping point": 1567.5584812893953,
+     "seconds": 4.7047746240000095,
+     "tipping point in time": 86215.27491176038,
+     "seconds per melody": 5.481166930000008e-05,
+     "bits at line": 0.6693725050522603,
+     "last rate": 0.8478,
+     "most pieces": 176373
+    }
+   },
+   "clean": {
+    "table": {
+     "practice": 6625.0,
+     "reached": 6,
+     "lines": [
+      5521,
+      6625,
+      6625,
+      6625,
+      7950,
+      6625
+     ],
+     "tipping point": 230.2589864391087,
+     "seconds": 0.062456530999994264,
+     "tipping point in time": 549.0700312163551,
+     "seconds per melody": 4.872218600000177e-06,
+     "bits at line": 1.1043727565365433,
+     "last rate": 0.8452999999999999,
+     "most pieces": 11448
+    },
+    "network": {
+     "practice": 19781.0,
+     "reached": 6,
+     "lines": [
+      23738,
+      19781,
+      16484,
+      19781,
+      19781,
+      28485
+     ],
+     "tipping point": 687.7361083304188,
+     "seconds": 1.5305311660000005,
+     "tipping point in time": 20451.81419980101,
+     "seconds per melody": 3.689364760000018e-05,
+     "bits at line": 0.48012694980559384,
+     "last rate": 0.8508,
+     "most pieces": 41019
+    }
+   }
+  },
+  {
+   "name": "note 16 back",
+   "asked": 30,
+   "early": false,
+   "tries": 30.000000000000007,
+   "seconds per melody, baseline": 4.100651375000197e-06,
+   "untuned table": 41019.0,
+   "rule": {
+    "table": {
+     "practice": 19781.0,
+     "reached": 6,
+     "lines": [
+      19781,
+      19781,
+      19781,
+      19781,
+      19781,
+      19781
+     ],
+     "tipping point": 687.702165643726,
+     "seconds": 0.21106042599995245,
+     "tipping point in time": 1850.8572901422945,
+     "seconds per melody": 7.246086999999823e-06,
+     "bits at line": 0.9443517924437264,
+     "last rate": 0.8523000000000001,
+     "most pieces": 28485
+    },
+    "network": {
+     "practice": 41019.0,
+     "reached": 6,
+     "lines": [
+      176373,
+      41019,
+      122481,
+      41019,
+      41019,
+      41019
+     ],
+     "tipping point": 1426.2329238468983,
+     "seconds": 4.44279963549998,
+     "tipping point in time": 81971.32921174898,
+     "seconds per melody": 5.5518930800000626e-05,
+     "bits at line": 0.7550365010080788,
+     "last rate": 0.8565,
+     "most pieces": 253977
+    }
+   },
+   "clean": {
+    "table": {
+     "practice": 19781.0,
+     "reached": 6,
+     "lines": [
+      19781,
+      19781,
+      19781,
+      19781,
+      19781,
+      19781
+     ],
+     "tipping point": 687.702165643726,
+     "seconds": 0.15571526550000936,
+     "tipping point in time": 1329.850994199048,
+     "seconds per melody": 4.822524499999936e-06,
+     "bits at line": 0.9443517924437264,
+     "last rate": 0.8523000000000001,
+     "most pieces": 28485
+    },
+    "network": {
+     "practice": 26111.5,
+     "reached": 6,
+     "lines": [
+      28485,
+      23738,
+      19781,
+      23738,
+      28485,
+      28485
+     ],
+     "tipping point": 907.7328735725418,
+     "seconds": 1.9009085770000045,
+     "tipping point in time": 24275.837302292945,
+     "seconds per melody": 3.6514441100000286e-05,
+     "bits at line": 0.4685777403848773,
+     "last rate": 0.8462000000000001,
+     "most pieces": 41019
+    }
+   }
+  },
+  {
+   "name": "note 1 back",
+   "asked": 300,
+   "early": false,
+   "tries": 299.99999999999983,
+   "seconds per melody, baseline": 3.9635347874998675e-06,
+   "untuned table": 6625.0,
+   "rule": {
+    "table": {
+     "practice": 4910.0,
+     "reached": 6,
+     "lines": [
+      11448,
+      6625,
+      9540,
+      1541,
+      2219,
+      3195
+     ],
+     "tipping point": 16.43482260050628,
+     "seconds": 0.06004362299992749,
+     "tipping point in time": 50.80441578147203,
+     "seconds per melody": 5.790626100000651e-06,
+     "bits at line": 1.1078743408870202,
+     "last rate": 0.8303,
+     "most pieces": 16484
+    },
+    "network": {
+     "practice": 498850.5,
+     "reached": 5,
+     "lines": [
+      631975,
+      631975,
+      null,
+      365726,
+      365726,
+      122481
+     ],
+     "tipping point": 1669.50470715059,
+     "seconds": 42.55598880150001,
+     "tipping point in time": 37296.52280155798,
+     "seconds per melody": 3.8855821699999634e-05,
+     "bits at line": 0.8309349810116511,
+     "last rate": 0.8246,
+     "most pieces": 1000000
+    }
+   },
+   "clean": {
+    "table": {
+     "practice": 4910.0,
+     "reached": 6,
+     "lines": [
+      11448,
+      6625,
+      9540,
+      1541,
+      2219,
+      3195
+     ],
+     "tipping point": 16.43482260050628,
+     "seconds": 0.062291774500051744,
+     "tipping point in time": 52.712529642915484,
+     "seconds per melody": 5.8979195000013365e-06,
+     "bits at line": 1.1078743408870202,
+     "last rate": 0.8303,
+     "most pieces": 16484
+    },
+    "network": {
+     "practice": 21759.5,
+     "reached": 6,
+     "lines": [
+      23738,
+      23738,
+      28485,
+      19781,
+      13737,
+      19781
+     ],
+     "tipping point": 72.82746829806624,
+     "seconds": 1.8529762485000019,
+     "tipping point in time": 1618.6329336194212,
+     "seconds per melody": 3.6527547799999736e-05,
+     "bits at line": 0.896721730386802,
+     "last rate": 0.835,
+     "most pieces": 41019
+    }
+   }
+  },
+  {
+   "name": "note 2 back",
+   "asked": 300,
+   "early": false,
+   "tries": 300.0000000000002,
+   "seconds per melody, baseline": 3.960929262500024e-06,
+   "untuned table": 23738.0,
+   "rule": {
+    "table": {
+     "practice": 24133.0,
+     "reached": 6,
+     "lines": [
+      19781,
+      49222,
+      16484,
+      28485,
+      28485,
+      19781
+     ],
+     "tipping point": 80.77605782525265,
+     "seconds": 0.19067481600000136,
+     "tipping point in time": 161.5939329321369,
+     "seconds per melody": 6.670315699998675e-06,
+     "bits at line": 1.1239671992126696,
+     "last rate": 0.8406,
+     "most pieces": 70880
+    },
+    "network": {
+     "practice": 279374.5,
+     "reached": 5,
+     "lines": [
+      176373,
+      253977,
+      526646,
+      304772,
+      null,
+      211647
+     ],
+     "tipping point": 934.9831124580544,
+     "seconds": 26.487285924000048,
+     "tipping point in time": 23226.574953369694,
+     "seconds per melody": 3.969068850000212e-05,
+     "bits at line": 0.9390242297075726,
+     "last rate": 0.8292999999999999,
+     "most pieces": 1000000
+    }
+   },
+   "clean": {
+    "table": {
+     "practice": 24133.0,
+     "reached": 6,
+     "lines": [
+      19781,
+      49222,
+      16484,
+      28485,
+      28485,
+      19781
+     ],
+     "tipping point": 80.77605782525265,
+     "seconds": 0.16437568749998732,
+     "tipping point in time": 138.98254487849005,
+     "seconds per melody": 4.510077099999776e-06,
+     "bits at line": 1.1239671992126696,
+     "last rate": 0.8406,
+     "most pieces": 70880
+    },
+    "network": {
+     "practice": 64973.5,
+     "reached": 6,
+     "lines": [
+      70880,
+      49222,
+      102067,
+      59067,
+      70880,
+      49222
+     ],
+     "tipping point": 217.4590936952638,
+     "seconds": 4.641680224000006,
+     "tipping point in time": 4055.1355033432583,
+     "seconds per melody": 3.5653662700001475e-05,
+     "bits at line": 0.8671363248233437,
+     "last rate": 0.8472,
+     "most pieces": 146977
+    }
+   }
+  },
+  {
+   "name": "note 4 back",
+   "asked": 300,
+   "early": false,
+   "tries": 300.00000000000017,
+   "seconds per melody, baseline": 3.9635823566664874e-06,
+   "untuned table": 34182.0,
+   "rule": {
+    "table": {
+     "practice": 31333.5,
+     "reached": 6,
+     "lines": [
+      19781,
+      49222,
+      23738,
+      34182,
+      34182,
+      28485
+     ],
+     "tipping point": 104.87461616557552,
+     "seconds": 0.26084434749996177,
+     "tipping point in time": 220.90029533373172,
+     "seconds per melody": 6.691831700000961e-06,
+     "bits at line": 1.0818368081069125,
+     "last rate": 0.8271,
+     "most pieces": 70880
+    },
+    "network": {
+     "practice": Infinity,
+     "reached": 1,
+     "lines": [
+      438871,
+      null,
+      null,
+      null,
+      null,
+      null
+     ],
+     "tipping point": Infinity,
+     "seconds": Infinity,
+     "tipping point in time": Infinity,
+     "seconds per melody": 4.2342927800000045e-05,
+     "bits at line": Infinity,
+     "last rate": 0.7435,
+     "most pieces": 1000000
+    }
+   },
+   "clean": {
+    "table": {
+     "practice": 31333.5,
+     "reached": 6,
+     "lines": [
+      19781,
+      49222,
+      23738,
+      34182,
+      34182,
+      28485
+     ],
+     "tipping point": 104.87461616557552,
+     "seconds": 0.24179622800000367,
+     "tipping point in time": 204.4577717541532,
+     "seconds per melody": 5.222070200000095e-06,
+     "bits at line": 1.0818368081069125,
+     "last rate": 0.8271,
+     "most pieces": 70880
+    },
+    "network": {
+     "practice": 112274.0,
+     "reached": 6,
+     "lines": [
+      102067,
+      253977,
+      102067,
+      122481,
+      176373,
+      85056
+     ],
+     "tipping point": 375.776227456872,
+     "seconds": 8.623177424999989,
+     "tipping point in time": 7525.167768182945,
+     "seconds per melody": 3.5627665099999465e-05,
+     "bits at line": 0.7821276841775965,
+     "last rate": 0.8543000000000001,
+     "most pieces": 365726
+    }
+   }
+  },
+  {
+   "name": "note 8 back",
+   "asked": 300,
+   "early": false,
+   "tries": 300.0000000000001,
+   "seconds per melody, baseline": 3.976084293749871e-06,
+   "untuned table": 49222.0,
+   "rule": {
+    "table": {
+     "practice": 28485.0,
+     "reached": 6,
+     "lines": [
+      28485,
+      34182,
+      28485,
+      23738,
+      23738,
+      41019
+     ],
+     "tipping point": 95.3458924937385,
+     "seconds": 0.2730163569999462,
+     "tipping point in time": 230.5498864430831,
+     "seconds per melody": 6.927243300000186e-06,
+     "bits at line": 1.1885813847044897,
+     "last rate": 0.8277,
+     "most pieces": 59067
+    },
+    "network": {
+     "practice": Infinity,
+     "reached": 1,
+     "lines": [
+      null,
+      null,
+      null,
+      null,
+      176373,
+      null
+     ],
+     "tipping point": Infinity,
+     "seconds": Infinity,
+     "tipping point in time": Infinity,
+     "seconds per melody": 4.3400814300005664e-05,
+     "bits at line": Infinity,
+     "last rate": 0.755,
+     "most pieces": 1000000
+    }
+   },
+   "clean": {
+    "table": {
+     "practice": 28485.0,
+     "reached": 6,
+     "lines": [
+      28485,
+      34182,
+      28485,
+      23738,
+      23738,
+      41019
+     ],
+     "tipping point": 95.3458924937385,
+     "seconds": 0.22183825299999926,
+     "tipping point in time": 186.9051380898823,
+     "seconds per melody": 4.77417349999989e-06,
+     "bits at line": 1.1885813847044897,
+     "last rate": 0.8277,
+     "most pieces": 59067
+    },
+    "network": {
+     "practice": 124522.0,
+     "reached": 6,
+     "lines": [
+      146977,
+      211647,
+      70880,
+      176373,
+      102067,
+      102067
+     ],
+     "tipping point": 416.8022988844432,
+     "seconds": 9.08860937749999,
+     "tipping point in time": 8017.04100889556,
+     "seconds per melody": 4.753148449999998e-05,
+     "bits at line": 0.8498513759421789,
+     "last rate": 0.8348,
+     "most pieces": 304772
+    }
+   }
+  },
+  {
+   "name": "note 16 back",
+   "asked": 300,
+   "early": false,
+   "tries": 299.9999999999999,
+   "seconds per melody, baseline": 3.979760865624815e-06,
+   "untuned table": 146977.0,
+   "rule": {
+    "table": {
+     "practice": 54144.5,
+     "reached": 6,
+     "lines": [
+      49222,
+      59067,
+      41019,
+      59067,
+      49222,
+      59067
+     ],
+     "tipping point": 181.2287608003699,
+     "seconds": 0.4547581465000299,
+     "tipping point in time": 383.7318430335082,
+     "seconds per melody": 7.157608000002825e-06,
+     "bits at line": 1.065363124521725,
+     "last rate": 0.8443,
+     "most pieces": 85056
+    },
+    "network": {
+     "practice": Infinity,
+     "reached": 0,
+     "lines": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ],
+     "tipping point": Infinity,
+     "seconds": Infinity,
+     "tipping point in time": Infinity,
+     "seconds per melody": 3.575149109999529e-05,
+     "bits at line": Infinity,
+     "last rate": 0.7326999999999999,
+     "most pieces": 1000000
+    }
+   },
+   "clean": {
+    "table": {
+     "practice": 54144.5,
+     "reached": 6,
+     "lines": [
+      49222,
+      59067,
+      41019,
+      59067,
+      49222,
+      59067
+     ],
+     "tipping point": 181.2287608003699,
+     "seconds": 0.36939397299999577,
+     "tipping point in time": 310.99116282562636,
+     "seconds per melody": 4.95920769999989e-06,
+     "bits at line": 1.065363124521725,
+     "last rate": 0.8443,
+     "most pieces": 85056
+    },
+    "network": {
+     "practice": Infinity,
+     "reached": 3,
+     "lines": [
+      null,
+      null,
+      85056,
+      null,
+      70880,
+      122481
+     ],
+     "tipping point": Infinity,
+     "seconds": Infinity,
+     "tipping point in time": Infinity,
+     "seconds per melody": 3.5160336899998156e-05,
+     "bits at line": Infinity,
+     "last rate": 0.8091,
+     "most pieces": 1000000
+    }
+   }
+  },
+  {
+   "name": "within an octave",
+   "asked": 40,
+   "early": false,
+   "tries": 39.98212639021851,
+   "seconds per melody, baseline": 4.031213599999717e-06,
+   "untuned table": Infinity,
+   "rule": {
+    "table": {
+     "practice": Infinity,
+     "reached": 0,
+     "lines": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ],
+     "tipping point": Infinity,
+     "seconds": Infinity,
+     "tipping point in time": Infinity,
+     "seconds per melody": 6.827282600002604e-06,
+     "bits at line": Infinity,
+     "last rate": 0.6027,
+     "most pieces": 1000000
+    },
+    "network": {
+     "practice": 549.5,
+     "reached": 6,
+     "lines": [
+      892,
+      173,
+      173,
+      3195,
+      207,
+      1070
+     ],
+     "tipping point": 14.172822237341002,
+     "seconds": 0.04792761049999683,
+     "tipping point in time": 455.7345562932429,
+     "seconds per melody": 4.8714800299998724e-05,
+     "bits at line": 7.492213058641735,
+     "last rate": 0.8646,
+     "most pieces": 4601
+    }
+   },
+   "clean": {
+    "table": {
+     "practice": Infinity,
+     "reached": 0,
+     "lines": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ],
+     "tipping point": Infinity,
+     "seconds": Infinity,
+     "tipping point in time": Infinity,
+     "seconds per melody": 5.386904300001305e-06,
+     "bits at line": Infinity,
+     "last rate": 0.6027,
+     "most pieces": 1000000
+    },
+    "network": {
+     "practice": 31333.5,
+     "reached": 6,
+     "lines": [
+      23738,
+      41019,
+      34182,
+      23738,
+      28485,
+      41019
+     ],
+     "tipping point": 808.5999168446767,
+     "seconds": 2.915547557499984,
+     "tipping point in time": 26890.104557675597,
+     "seconds per melody": 4.402782020000231e-05,
+     "bits at line": 0.6200311211235823,
+     "last rate": 0.8422,
+     "most pieces": 59067
+    }
+   }
+  },
+  {
+   "name": "within an octave",
+   "asked": 40,
+   "early": true,
+   "tries": 39.98212639021851,
+   "seconds per melody, baseline": 4.032846149999613e-06,
+   "untuned table": 122481.0,
+   "rule": {
+    "table": {
+     "practice": 211647.0,
+     "reached": 6,
+     "lines": [
+      211647,
+      211647,
+      211647,
+      176373,
+      211647,
+      176373
+     ],
+     "tipping point": 5458.814123362689,
+     "seconds": 2.371331172500021,
+     "tipping point in time": 15903.918807724322,
+     "seconds per melody": 9.912217199999417e-06,
+     "bits at line": 1.761815395749788,
+     "last rate": 0.8482,
+     "most pieces": 304772
+    },
+    "network": {
+     "practice": 473.0,
+     "reached": 6,
+     "lines": [
+      619,
+      430,
+      430,
+      430,
+      619,
+      516
+     ],
+     "tipping point": 12.166060990939192,
+     "seconds": 0.043232888499993294,
+     "tipping point in time": 391.9048011097052,
+     "seconds per melody": 4.524213750000002e-05,
+     "bits at line": 32.069689237023724,
+     "last rate": 1.0,
+     "most pieces": 892
+    }
+   },
+   "clean": {
+    "table": {
+     "practice": 526646.0,
+     "reached": 6,
+     "lines": [
+      526646,
+      526646,
+      526646,
+      631975,
+      631975,
+      526646
+     ],
+     "tipping point": 13564.898149756784,
+     "seconds": 7.557100497499924,
+     "tipping point in time": 49711.71556079319,
+     "seconds per melody": 8.043582399999139e-06,
+     "bits at line": 1.4560039495049641,
+     "last rate": 0.8743,
+     "most pieces": 910044
+    },
+    "network": {
+     "practice": 18132.5,
+     "reached": 6,
+     "lines": [
+      13737,
+      16484,
+      13737,
+      19781,
+      23738,
+      23738
+     ],
+     "tipping point": 466.06346565204205,
+     "seconds": 1.6521213700000033,
+     "tipping point in time": 14114.61359335383,
+     "seconds per melody": 3.8577588699999414e-05,
+     "bits at line": 1.447838687602324,
+     "last rate": 0.8927,
+     "most pieces": 34182
+    }
+   }
+  },
+  {
+   "name": "opening rhythm returns",
+   "asked": 29,
+   "early": false,
+   "tries": 29.174294529090417,
+   "seconds per melody, baseline": 4.9914617749998055e-06,
+   "untuned table": Infinity,
+   "rule": {
+    "table": {
+     "practice": 631975.0,
+     "reached": 6,
+     "lines": [
+      526646,
+      631975,
+      631975,
+      526646,
+      631975,
+      631975
+     ],
+     "tipping point": 22602.97358697278,
+     "seconds": 8.7564849465,
+     "tipping point in time": 64073.231517400825,
+     "seconds per melody": 7.361223600000066e-06,
+     "bits at line": 1.0342018335334335,
+     "last rate": 0.856,
+     "most pieces": 910044
+    },
+    "network": {
+     "practice": 194010.0,
+     "reached": 6,
+     "lines": [
+      176373,
+      253977,
+      253977,
+      211647,
+      176373,
+      176373
+     ],
+     "tipping point": 6942.022454001177,
+     "seconds": 22.1471528115,
+     "tipping point in time": 266368.1073956129,
+     "seconds per melody": 5.128857980000063e-05,
+     "bits at line": 0.6534158797507984,
+     "last rate": 0.8348,
+     "most pieces": 365726
+    }
+   },
+   "clean": {
+    "table": {
+     "practice": 631975.0,
+     "reached": 6,
+     "lines": [
+      526646,
+      631975,
+      631975,
+      526646,
+      631975,
+      631975
+     ],
+     "tipping point": 22602.97358697278,
+     "seconds": 8.904379232,
+     "tipping point in time": 65386.06839063368,
+     "seconds per melody": 7.74751689999995e-06,
+     "bits at line": 1.0342018335334335,
+     "last rate": 0.856,
+     "most pieces": 910044
+    },
+    "network": {
+     "practice": 279374.5,
+     "reached": 6,
+     "lines": [
+      365726,
+      365726,
+      253977,
+      304772,
+      211647,
+      211647
+     ],
+     "tipping point": 9986.111743332032,
+     "seconds": 21.414435369999982,
+     "tipping point in time": 212732.78010657144,
+     "seconds per melody": 3.7549124199999544e-05,
+     "bits at line": 0.4793953223597567,
+     "last rate": 0.8404,
+     "most pieces": 526646
+    }
+   }
+  },
+  {
+   "name": "opening rhythm returns",
+   "asked": 29,
+   "early": true,
+   "tries": 29.174294529090417,
+   "seconds per melody, baseline": 4.971535100000324e-06,
+   "untuned table": 365726.0,
+   "rule": {
+    "table": {
+     "practice": 70880.0,
+     "reached": 6,
+     "lines": [
+      70880,
+      85056,
+      70880,
+      70880,
+      85056,
+      70880
+     ],
+     "tipping point": 2537.909609006194,
+     "seconds": 0.9133794985000001,
+     "tipping point in time": 6700.895391822308,
+     "seconds per melody": 7.061115899999981e-06,
+     "bits at line": 1.2238731195326311,
+     "last rate": 0.8295,
+     "most pieces": 122481
+    },
+    "network": {
+     "practice": 188229.0,
+     "reached": 6,
+     "lines": [
+      102067,
+      304772,
+      253977,
+      253977,
+      102067,
+      122481
+     ],
+     "tipping point": 6731.597960450824,
+     "seconds": 17.22755660500001,
+     "tipping point in time": 232840.5114846439,
+     "seconds per melody": 5.868198219999812e-05,
+     "bits at line": 0.690509418392264,
+     "last rate": 0.8292999999999999,
+     "most pieces": 438871
+    }
+   },
+   "clean": {
+    "table": {
+     "practice": 70880.0,
+     "reached": 6,
+     "lines": [
+      70880,
+      85056,
+      70880,
+      70880,
+      85056,
+      70880
+     ],
+     "tipping point": 2537.909609006194,
+     "seconds": 0.8900780370000003,
+     "tipping point in time": 6536.077420426702,
+     "seconds per melody": 7.151040699999945e-06,
+     "bits at line": 1.2238731195326311,
+     "last rate": 0.8295,
+     "most pieces": 122481
+    },
+    "network": {
+     "practice": 211647.0,
+     "reached": 6,
+     "lines": [
+      176373,
+      438871,
+      176373,
+      211647,
+      211647,
+      211647
+     ],
+     "tipping point": 7554.3729121091765,
+     "seconds": 18.15868983100002,
+     "tipping point in time": 184992.85325252742,
+     "seconds per melody": 3.968409710000032e-05,
+     "bits at line": 0.4063512417849915,
+     "last rate": 0.8309,
+     "most pieces": 631975
+    }
+   }
+  }
+ ],
+ "damage": [
+  {
+   "rule": "note 16 back",
+   "who": "sorting",
+   "patterns shared by two melodies": 0.017141631210023118,
+   "unique melodies": 1.0,
+   "longest stretch from a training song": 7.164,
+   "patterns found in training songs": 0.7082148037848972
+  },
+  {
+   "rule": "note 16 back",
+   "who": "table, rule line",
+   "runs": 5,
+   "melodies per run": 1000,
+   "patterns shared by two melodies": 0.020701804073392012,
+   "unique melodies": 1.0,
+   "longest stretch from a training song": 7.3066,
+   "patterns found in training songs": 0.7406644716076151
+  },
+  {
+   "rule": "note 16 back",
+   "who": "network, rule line",
+   "runs": 5,
+   "melodies per run": 1000,
+   "patterns shared by two melodies": 0.0168676303537602,
+   "unique melodies": 1.0,
+   "longest stretch from a training song": 7.162599999999999,
+   "patterns found in training songs": 0.7068109360256075
+  },
+  {
+   "rule": "note 16 back",
+   "who": "table, clean line",
+   "runs": 5,
+   "melodies per run": 1000,
+   "patterns shared by two melodies": 0.020701804073392012,
+   "unique melodies": 1.0,
+   "longest stretch from a training song": 7.3066,
+   "patterns found in training songs": 0.7406644716076151
+  },
+  {
+   "rule": "note 16 back",
+   "who": "network, clean line",
+   "runs": 5,
+   "melodies per run": 1000,
+   "patterns shared by two melodies": 0.017276583282336125,
+   "unique melodies": 1.0,
+   "longest stretch from a training song": 7.1606,
+   "patterns found in training songs": 0.7141948222551184
+  },
+  {
+   "rule": "within an octave",
+   "who": "sorting",
+   "patterns shared by two melodies": 0.024773293644638122,
+   "unique melodies": 1.0,
+   "longest stretch from a training song": 7.343,
+   "patterns found in training songs": 0.7955531179722759
+  },
+  {
+   "rule": "within an octave",
+   "who": "table, rule line",
+   "runs": 5,
+   "melodies per run": 1000,
+   "patterns shared by two melodies": 0.025128720217809042,
+   "unique melodies": 1.0,
+   "longest stretch from a training song": 7.403999999999999,
+   "patterns found in training songs": 0.7857897352234262
+  },
+  {
+   "rule": "within an octave",
+   "who": "network, rule line",
+   "runs": 5,
+   "melodies per run": 1000,
+   "patterns shared by two melodies": 0.2770021826059001,
+   "unique melodies": 0.8074,
+   "longest stretch from a training song": 11.3048,
+   "patterns found in training songs": 0.9140120050923859
+  },
+  {
+   "rule": "within an octave",
+   "who": "table, clean line",
+   "runs": 5,
+   "melodies per run": 1000,
+   "patterns shared by two melodies": 0.02641458595711771,
+   "unique melodies": 1.0,
+   "longest stretch from a training song": 7.4628,
+   "patterns found in training songs": 0.7931368997338606
+  },
+  {
+   "rule": "within an octave",
+   "who": "network, clean line",
+   "runs": 5,
+   "melodies per run": 1000,
+   "patterns shared by two melodies": 0.025161100423045635,
+   "unique melodies": 1.0,
+   "longest stretch from a training song": 7.4176,
+   "patterns found in training songs": 0.7926415084016156
+  },
+  {
+   "rule": "opening rhythm returns",
+   "who": "sorting",
+   "patterns shared by two melodies": 0.1677841192299966,
+   "unique melodies": 1.0,
+   "longest stretch from a training song": 14.167,
+   "patterns found in training songs": 0.9509833202489201
+  },
+  {
+   "rule": "opening rhythm returns",
+   "who": "table, rule line",
+   "runs": 5,
+   "melodies per run": 1000,
+   "patterns shared by two melodies": 0.17185487213252992,
+   "unique melodies": 1.0,
+   "longest stretch from a training song": 15.347999999999999,
+   "patterns found in training songs": 0.9558012101982717
+  },
+  {
+   "rule": "opening rhythm returns",
+   "who": "network, rule line",
+   "runs": 5,
+   "melodies per run": 1000,
+   "patterns shared by two melodies": 0.17462331755182753,
+   "unique melodies": 1.0,
+   "longest stretch from a training song": 14.7546,
+   "patterns found in training songs": 0.9552448621753378
+  },
+  {
+   "rule": "opening rhythm returns",
+   "who": "table, clean line",
+   "runs": 5,
+   "melodies per run": 1000,
+   "patterns shared by two melodies": 0.17185487213252992,
+   "unique melodies": 1.0,
+   "longest stretch from a training song": 15.347999999999999,
+   "patterns found in training songs": 0.9558012101982717
+  },
+  {
+   "rule": "opening rhythm returns",
+   "who": "network, clean line",
+   "runs": 5,
+   "melodies per run": 1000,
+   "patterns shared by two melodies": 0.17159076372074591,
+   "unique melodies": 1.0,
+   "longest stretch from a training song": 14.4012,
+   "patterns found in training songs": 0.952610597800731
+  }
+ ]
+}
