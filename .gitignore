@@ -3,6 +3,7 @@ __pycache__/
 *.pyc
 .pytest_cache/
 data/raw/pop909/
+demo_output/
 
 # poster drafts (built on the chair's template; not published)
 poster/

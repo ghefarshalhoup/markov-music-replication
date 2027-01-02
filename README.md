@@ -42,6 +42,7 @@ python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 python -m pytest
+python scripts/demo_ending.py                         # the main idea in a few seconds
 python scripts/run_replication.py --attempts 200      # about 5 minutes
 ```
 
